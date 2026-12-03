@@ -6,7 +6,7 @@ description: "Check a photo you already have."
 
 A verification certifies a photo taken live, right now, through a link. An **audit** checks a file that already exists: a photo someone emailed you, one sitting in your system, one you downloaded. No link, no camera, no person on the other end.
 
-By default Rial runs three checks on every audited file: is it a photo of a screen, does it look AI-generated, and is it already online. Describe the photo (`expectedObject`, `context`) and it also checks that it shows that; send `conditionAspects` and it scores the condition. Because no device stood behind the photo, there is no `rial: true/false`; you get the checks that tripped and decide.
+By default Rial runs three checks on every audited file: is it a photo of a screen, does it look AI-generated, and is it already online. Describe the photo (`expectedObject`, `context`) and it also checks that it shows that; send `conditionAspects` and it scores the condition. You get `rial`, `true` only when no check tripped and every check finished, and the checks that tripped. No device stood behind the photo, so the result is an analysis, not proof of a live capture.
 
 ## One call
 
@@ -33,12 +33,13 @@ const result = await rial.audits.run({
 {
   "id": "vfy_…",
   "status": "completed",
-  "verdict": { "signals": [{ "type": "ai_detected", "confidence": 0.81 }] },
+  "verdict": { "rial": false, "signals": [{ "type": "ai_detected", "confidence": 0.81 }] },
   "objectMatch": { "status": "match" },
   "condition": { "score": 7.5, "label": "good" }
 }
 ```
 
+- `verdict.rial` is the Rial or No Rial result. It is `true` only when no check tripped and every check finished.
 - `verdict.signals` lists the checks that tripped. Empty means every check that ran came back clean. `screen_detected` is a photo of a screen, `ai_detected` an AI-generated image, `found_online` an image already published. One check tripping never stops the others, so two can appear together.
 - `objectMatch` says whether the photo shows your `expectedObject`.
 - `condition` scores each aspect 0 to 10 with a one-line reason.
