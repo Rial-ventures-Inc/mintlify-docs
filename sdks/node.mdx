@@ -206,7 +206,7 @@ await rial.databases.rename(database.id, 'Insured fleet 2026');
 
 ## Audits: a photo you already have
 
-No link and no camera: you have the file, Rial analyses it. With no device behind the photo there is no `rial` flag; you get the checks that tripped.
+No link and no camera: you have the file, Rial analyses it. You get `rial`, the same Rial or No Rial result the dashboard shows, and the checks that tripped. With no device behind the photo, the result is an analysis, not proof of a live capture.
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -219,6 +219,7 @@ const result = await rial.audits.run({
   metadata: { claimId: 'CLM-9912' },
 });
 
+result.verdict?.rial;         // false
 result.verdict?.signals;      // [] or e.g. [{ type: 'ai_detected', confidence: 0.81 }]
 result.objectMatch?.status;   // 'match'
 result.condition?.score;      // 7.5

@@ -22,7 +22,7 @@ pending → partially_captured → completed | expired | failed
 
 | Field | Meaning |
 | --- | --- |
-| `rial` | `true` when no check tripped. **Branch on this.** |
+| `rial` | `true` when the result is Rial: no check tripped and every check finished. The dashboard shows the same result as Rial or No Rial. **Branch on this.** |
 | `signals` | The checks that tripped: `screen_detected`, `ai_detected`, `found_online`. Empty when `rial` is `true`. |
 
 ## Which checks run
@@ -47,17 +47,19 @@ Each one is switched on by a field at creation and comes back next to the verdic
 | `expected_location: "Av. Córdoba 5635, Buenos Aires"` | `location_match: { status: "verified" \| "no_match" \| "ungeocoded", distance_m }` |
 | `condition_aspects: ["paint", "tires"]` | `condition: { score: 7.8, label: "good", aspects: [...] }` |
 
+`location_match` compares the address with the GPS fix the device reported. The fix comes with the margin the device reports, in meters (`gps_accuracy_m`). The check is `verified` when the fix is within 100 m of the address plus that margin (`threshold_m`), and `no_match` when it is farther or when the device reported no margin or a margin above 100 m.
+
 Set `expected_object` or `condition_aspects` on an `image` step instead of the whole verification and the result comes back per step: `object_matches.<key>` and `condition.steps.<key>`, with the overall `object_match` and `condition` summarizing them.
 
 ## Live capture vs audit
 
 A **verification** is a photo taken live, right now, through the link or an SDK. Its verdict is backed by the device.
 
-An **audit** (`"mode": "audit"`) analyses a photo you already have. No device stood behind it, so there is no `rial`: the verdict lists the checks that tripped, with a confidence where the model gives one, for you to weigh.
+An **audit** (`"mode": "audit"`) analyses a photo you already have. It also returns `rial`, the same Rial or No Rial result the dashboard and the PDF report show. No device stood behind the photo, so the result is an analysis, not proof of a live capture. Its `signals` are objects, with a confidence where the model gives one.
 
 ```json
 {
-  "verdict": { "signals": [{ "type": "ai_detected", "confidence": 0.81 }] }
+  "verdict": { "rial": false, "signals": [{ "type": "ai_detected", "confidence": 0.81 }] }
 }
 ```
 
