@@ -6,9 +6,38 @@ description: "Rial as tools for your AI agent."
 
 Rial runs an MCP server at `https://mcp.rial.io/mcp`. Connect it and your agent can build templates, mint links, read verdicts and manage databases in plain language.
 
-## Connect from claude.ai
+## Claude
 
-Add `https://mcp.rial.io/mcp` as a custom connector. Claude opens the Rial login, you pick the account to delegate and press **Authorize**. Done.
+[Add Rial to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rial&connectorUrl=https%3A%2F%2Fmcp.rial.io%2Fmcp) opens the custom connector form with the name and URL filled in. Confirm it. Claude opens the Rial login, you pick the account to delegate and press **Authorize**.
+
+## ChatGPT
+
+1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins) on the web.
+2. Select **+**, then **Add custom MCP server**.
+3. Name it `Rial`. Under **Connection**, enter `https://mcp.rial.io/mcp` as the **Server URL**.
+4. Choose **OAuth**.
+5. Select **I understand and want to continue**, then **Create as a plugin**.
+6. Install the plugin. In a chat, type `@` and pick Rial.
+
+Your workspace's permissions decide whether you can add custom MCP servers.
+
+## Gemini
+
+1. Open [gemini.google.com](https://gemini.google.com) on a computer.
+2. Click **Settings**, then **Connected Apps**.
+3. Under **Custom apps**, add a custom app with `https://mcp.rial.io/mcp`.
+4. Click **Next** and follow the screens.
+5. In a chat, type `@` and pick Rial.
+
+Gemini allows custom apps only for personal Google Accounts, in the US, 18 or over, in English, with History on.
+
+## Grok
+
+1. Open [grok.com/connectors](https://grok.com/connectors).
+2. Click **New Connector**, then **Custom**.
+3. Enter `https://mcp.rial.io/mcp` and complete the Rial login.
+
+On Grok Business and Enterprise, a team admin adds the connector first.
 
 ## Connect with an API key
 
