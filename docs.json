@@ -44,7 +44,6 @@
             "pages": [
               "index",
               "quickstart",
-              "connect-ai-assistant",
               "audits",
               "credits",
               "authentication",
