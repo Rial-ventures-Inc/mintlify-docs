@@ -46,8 +46,27 @@ Each one is switched on by a field at creation and comes back next to the verdic
 | `expected_object: "2021 Toyota Corolla"` | `object_match: { status: "match" \| "mismatch" \| "inconclusive" }` |
 | `expected_location: "Av. Córdoba 5635, Buenos Aires"` | `location_match: { status: "verified" \| "no_match" \| "ungeocoded", distance_m }` |
 | `condition_aspects: ["paint", "tires"]` | `condition: { score: 7.8, label: "good", aspects: [...] }` |
+| `claim_description: "arrived with a cracked screen"`, with `expected_object` | `claim_match: { status: "match" \| "mismatch" \| "inconclusive", reason }` |
 
 Set `expected_object` or `condition_aspects` on an `image` step instead of the whole verification and the result comes back per step: `object_matches.<key>` and `condition.steps.<key>`, with the overall `object_match` and `condition` summarizing them.
+
+`claim_match` compares what the person declared with what the photo shows. It arrives a few seconds after `object_match`, and `reason` is one short sentence.
+
+## Where and what
+
+A live capture also tells you where the photo was taken and what text Rial read in it.
+
+```json
+{
+  "location": { "lat": -34.5875, "lng": -58.4389, "accuracy_m": 12, "place": "Palermo, Buenos Aires" },
+  "ocr_primary": "8AJFB3FS4M2051234"
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `location` | Where the device was when it took the photo. `accuracy_m` is the margin in meters. Absent for uploaded files and when the device gave no position. |
+| `ocr_primary` | The main text read in the photo, such as a serial number, a plate or a meter reading. Absent when there is none. |
 
 ## Live capture vs audit
 
