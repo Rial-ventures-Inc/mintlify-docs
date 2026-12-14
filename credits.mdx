@@ -4,7 +4,7 @@ description: "Let your agent buy photo credits on its own, under a monthly cap."
 "og:title": "Credits: let your agent buy photo credits | Rial"
 ---
 
-Every photo past your plan's included ones costs **US\$0.20** from your credit balance. An agent can top that balance up by itself, with a card a person saved once and a monthly cap that person agreed to. Through the API every feature (condition, expected object) works on any plan; credits only pay for the photos.
+Every photo past your plan's included ones costs your price per photo, **US\$0.20** unless your plan sets another, from your credit balance. An agent can top that balance up by itself, with a card a person saved once and a monthly cap that person agreed to. Through the API every feature (condition, expected object) works on any plan; credits only pay for the photos.
 
 ## Save a card, once
 
@@ -28,7 +28,7 @@ const purchase = await rial.credits.topUp(250, { idempotencyKey: 'claims-run-202
 purchase.status; // "succeeded"
 ```
 
-Packs are 50, 250 or 1000 photos (US\$10, US\$50, US\$200). The card is charged with nobody present and the credits land at once.
+Packs are 50, 250 or 1000 photos (US\$10, US\$50, US\$200 at US\$0.20 a photo). The card is charged with nobody present and the credits land at once.
 
 Send the same `idempotencyKey` to retry the same purchase: it is charged at most once, even days later. A different pack under a used key is refused (`409 idempotency_key_reused`). Leave the key out and the SDK makes one per call.
 
@@ -36,6 +36,7 @@ Send the same `idempotencyKey` to retry the same purchase: it is charged at most
 
 ```ts
 const credits = await rial.credits.get();
+credits.pricePerPhotoCents; // 20
 credits.photosAvailable;  // 250
 credits.monthSpentCents;  // 5000
 credits.monthlyCapCents;  // 5000

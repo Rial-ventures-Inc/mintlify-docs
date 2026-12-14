@@ -1,14 +1,52 @@
 ---
 title: "MCP"
-description: "Rial as tools for your AI agent."
+description: "Rial in ChatGPT, Claude, Claude Code, Cursor and Gemini."
 "og:title": "Rial MCP server: photo verification for AI agents"
 ---
 
-Rial runs an MCP server at `https://mcp.rial.io/mcp`. Connect it and your agent can build templates, mint links, read verdicts and manage databases in plain language.
+Rial runs an MCP server at:
 
-## Connect from claude.ai
+```text
+https://mcp.rial.io/mcp
+```
 
-Add `https://mcp.rial.io/mcp` as a custom connector. Claude opens the Rial login, you pick the account to delegate and press **Authorize**. Done.
+Connect it and your assistant can check photos, create templates and links, read results and manage databases in plain language. The **MCP** button at the top of the [dashboard](https://app.rial.io) has the same links as this page.
+
+## Plugin or MCP
+
+ChatGPT has Rial's plugin: install it and it brings the MCP server with it. Every other assistant adds the server URL above. Both connect to the same Rial account.
+
+## Connect
+
+### ChatGPT
+
+[Open Rial's plugin in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6acd243d1a8881919d422f70ca252429) and connect it.
+
+{/* Video of the real interface goes here, one line: <video controls src="/videos/mcp-chatgpt.mp4" /> */}
+
+### Claude
+
+[Add Rial to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rial&connectorUrl=https%3A%2F%2Fmcp.rial.io%2Fmcp): the dialog opens with the name and URL filled in.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http rial https://mcp.rial.io/mcp
+```
+
+### Cursor
+
+[Add Rial to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=rial&config=eyJ1cmwiOiJodHRwczovL21jcC5yaWFsLmlvL21jcCJ9). Cursor must be installed on this computer.
+
+### Gemini
+
+Copy the server URL above, open [Gemini's connectors](https://gemini.google.com/customize/connectors) and paste it.
+
+{/* Video of the real interface goes here, one line: <video controls src="/videos/mcp-gemini.mp4" /> */}
+
+### Sign in
+
+The first time, the assistant opens Rial: sign in, pick the account to connect and click **Authorize**.
 
 ## Connect with an API key
 
@@ -32,14 +70,18 @@ The server forwards the key to the API on every call and never stores it.
 
 | Area | Tools |
 | --- | --- |
+| Photos | `audit_image`, `get_fraud_report` |
+| Invoices | `audit_document`, `get_document_audit` |
 | Templates | `list_templates`, `get_template`, `create_template`, `update_template` |
 | Verifications | `create_inspection`, `create_inspection_from_template`, `check_verification`, `list_verifications`, `get_verification_events` |
 | Databases | `list_databases`, `create_database`, `update_database`, `sync_database` |
 | Google Sheets | `list_sheets_connections`, `preview_sheet`, `create_sheet_database` |
 | CSV import | `preview_csv_import`, `start_csv_import`, `get_import_job` |
-| Account | `get_usage` |
+| Credits and usage | `get_usage`, `get_credit_balance`, `buy_credits`, `setup_credit_payment_method` |
 
-Not exposed: deleting templates, buying credits, managing API keys or members. Those stay in the dashboard.
+`audit_image` checks a photo you already have and uses one credit; `get_fraud_report` shows the result (Rial or Not Rial) and each check. `audit_document` checks an invoice: Argentina against ARCA data, the United States against the issuer's public business registration. It works only in workspaces with invoice checks turned on. In ChatGPT you can attach the photo or the invoice; in other assistants, give a public https link to it.
+
+Not exposed: deleting templates, managing API keys or members. Those stay in the dashboard.
 
 ## Try it
 

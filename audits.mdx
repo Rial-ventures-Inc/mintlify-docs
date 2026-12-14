@@ -74,16 +74,14 @@ const result = await rial.audits.run({
 result.verdict?.signals; // [] or [{ type: 'ai_detected', confidence: 0.93 }]
 ```
 
-`checks` takes any of `'screen'`, `'ai'` and `'reverse'` (found online). Leave it out and all three run.
-
-Available today in the [sandbox](/sandbox), and in production with the next release. Needs `@rial/sdk` 0.4.0 or later.
+`checks` takes any of `'screen'`, `'ai'` and `'reverse'` (found online). Leave it out and all three run. Needs `@rial/sdk` 0.4.0 or later.
 
 ## AI only, in one call
 
-Send the photo and get the verdict back in the same response. Available today in the [sandbox](/sandbox), and in production with the next release.
+Send the photo and get the verdict back in the same response.
 
 ```bash
-curl https://sandbox.api.rial.io/v1/audits/sync \
+curl https://api.rial.io/v1/audits/sync \
   -H "Authorization: Bearer $RIAL_API_KEY" \
   -F image=@receipt-4471.jpg \
   -F checks=ai \
@@ -104,7 +102,7 @@ curl https://sandbox.api.rial.io/v1/audits/sync \
 | `413` `image_too_large_for_sync` | Over 4 MB. Use the regular flow. |
 | `415` | Not `multipart/form-data`, or not a supported image. |
 | `422` `checks_not_supported` | Asked for other checks. Use the regular flow. |
-| `429` `too_many_requests` | Over 8 audits per second in the sandbox. Wait `Retry-After` seconds. |
+| `429` `too_many_requests` | Over the rate limit. Wait `Retry-After` seconds. |
 
 Other checks, `expectedObject`, `conditionAspects` and `context` go through the regular flow above.
 
