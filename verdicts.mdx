@@ -52,13 +52,18 @@ Set `expected_object` or `condition_aspects` on an `image` step instead of the w
 
 `claim_match` compares what the person declared with what the photo shows. It arrives a few seconds after `object_match`, and `reason` is one short sentence.
 
-## Where and what
+## Location and text
 
 A live capture also tells you where the photo was taken and what text Rial read in it.
 
 ```json
 {
-  "location": { "lat": -34.5875, "lng": -58.4389, "accuracy_m": 12, "place": "Palermo, Buenos Aires" },
+  "location": {
+    "lat": -34.5875,
+    "lng": -58.4389,
+    "accuracy_m": 12,
+    "place": "Palermo, Buenos Aires"
+  },
   "ocr_primary": "8AJFB3FS4M2051234"
 }
 ```
