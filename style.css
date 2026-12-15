@@ -516,9 +516,22 @@ html.dark .rial-mcp-section .rial-mcp-note {
   }
 }
 
+/* /audits#api step 1: the key and its Copy on one row, so the step is no taller than its text. */
+.rial-mcp-section .rial-mcp-action.rial-mcp-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.rial-mcp-section .rial-mcp-inline .rial-mcp-copy {
+  flex: 1 1 180px;
+  align-self: auto;
+}
+
 /* /audits#api step 2: the API's answer, in the code style, scrolling inside itself. */
 .rial-mcp-section .rial-mcp-result {
-  max-height: 320px;
+  max-height: 240px;
   overflow: auto;
   align-items: flex-start;
 }

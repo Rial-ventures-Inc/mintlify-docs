@@ -1,7 +1,7 @@
 // Steps card shared by /mcp-server and /audits: numbered steps, and the action of a
 // step written inside that step. Styles: .rial-mcp-* in style.css.
 // `secret`: the box holds an API key, so PostHog's autocapture skips it (ph-no-capture).
-export const StepAction = ({ href, copies, code, button, onPress, note, secret, busy, children }) => {
+export const StepAction = ({ href, copies, code, button, onPress, note, secret, busy, inline, children }) => {
   const [copy, setCopy] = React.useState('idle');
   const codeRef = React.useRef(null);
   const timer = React.useRef(null);
@@ -29,7 +29,7 @@ export const StepAction = ({ href, copies, code, button, onPress, note, secret, 
   const web = href && href.startsWith('https:');
   const arrow = <span className="rial-mcp-arrow" aria-hidden="true">→</span>;
   return (
-    <div className={secret ? 'rial-mcp-action ph-no-capture' : 'rial-mcp-action'}>
+    <div className={['rial-mcp-action', inline ? 'rial-mcp-inline' : '', secret ? 'ph-no-capture' : ''].filter(Boolean).join(' ')}>
       {code ? <p className="rial-mcp-copy"><code ref={codeRef}>{code}</code>{copy === 'copied' ? <span className="rial-mcp-copied" aria-hidden="true">✓</span> : null}</p> : null}
       {href ? (
         <a className="rial-mcp-button" href={href} target={web ? '_blank' : '_self'} rel={web ? 'noopener noreferrer' : undefined} onClick={event => {
@@ -276,7 +276,7 @@ export const ApiKeySteps = () => {
       <li>
         <p>{key ? 'Your key. It is shown once.' : 'Sign in to Rial and get your key.'}</p>
         {key ? (
-          <StepAction code={key} copies={key} button="Copy" secret />
+          <StepAction code={key} copies={key} button="Copy" secret inline />
         ) : api ? (
           <StepAction
             button={busy ? 'Getting your key…' : 'Sign in and get your key'}
