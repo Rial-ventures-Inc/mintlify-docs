@@ -146,10 +146,9 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
   href="https://chatgpt.com/plugins/plugin_asdk_app_6acd243d1a8881919d422f70ca252429"
   button="Open ChatGPT"
 >
-1. ChatGPT opens the Rial plugin. Select Install plugin.\
-   In a work workspace, an admin may need to turn it on.
-2. Select Connect and sign in to Rial.
-3. Type @Rial and ask ChatGPT to check a photo.
+1. Click Install plugin.
+2. Click Connect and sign in.
+3. Type @Rial and ask about a photo.
 </McpSection>
 
 <McpSection
@@ -158,11 +157,9 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
   href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rial&connectorUrl=https%3A%2F%2Fmcp.rial.io%2Fmcp"
   button="Open Claude"
 >
-1. Claude opens Add custom connector with Rial's name and URL filled in.\
-   Click Continue, then Add.\
-   On Team and Enterprise plans, an Owner adds it in Organization settings > Connectors, then members click Connect.
-2. Click Connect and sign in to Rial.
-3. In a chat, turn on Rial under + > Connectors and ask Claude to check a photo.
+1. Click Continue, then Add.
+2. Click Connect and sign in.
+3. In a chat, turn on Rial under + > Connectors.
 </McpSection>
 
 <McpSection
@@ -172,9 +169,9 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
   code="claude mcp add --transport http rial https://mcp.rial.io/mcp"
   button="Copy command"
 >
-1. Paste the command in a terminal and press Enter.
-2. Open Claude Code, type /mcp, select rial and sign in to Rial.
-3. Ask Claude Code to check a photo with Rial.
+1. Paste the command in a terminal.
+2. In Claude Code, type /mcp, select rial and sign in.
+3. Ask about a photo.
 </McpSection>
 
 <McpSection
@@ -183,10 +180,9 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
   href="cursor://anysphere.cursor-deeplink/mcp/install?name=rial&config=eyJ1cmwiOiJodHRwczovL21jcC5yaWFsLmlvL21jcCJ9"
   button="Open Cursor"
 >
-1. Cursor asks to install Rial.\
-   Accept.
-2. Open Customize, find Rial and sign in to Rial.
-3. Ask Cursor to check a photo with Rial.
+1. Accept to install Rial.
+2. In Customize, find Rial and sign in.
+3. Ask about a photo.
 </McpSection>
 
 <McpSection
@@ -197,11 +193,9 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
   code="https://mcp.rial.io/mcp"
   button="Copy URL and open Gemini"
 >
-1. In Gemini, click Settings > Connected Apps.\
-   Under Custom apps, click Add a custom app, paste the URL and click Next.\
-   Only for personal Google accounts, 18 or over, in the US, in English, with History on.
-2. Follow the steps on screen and sign in to Rial.
-3. Type @, select Rial and ask Gemini to check a photo.
+1. Go to Settings > Connected Apps.
+2. Click Add a custom app, paste the URL and sign in.
+3. Type @, select Rial and ask about a photo.
 </McpSection>
 
 {/* When the recordings exist, each goes in one line under its section: <video controls src="/videos/mcp-chatgpt.mp4" /> and the same for Gemini. */}
@@ -225,6 +219,12 @@ The server is at `https://mcp.rial.io/mcp`. Any MCP client that speaks Streamabl
 ```
 
 The server forwards the key to the API on every call and never stores it.
+
+### Availability
+
+- ChatGPT, work workspace: an admin turns it on.
+- Claude Team and Enterprise: an Owner adds it in Organization settings > Connectors.
+- Gemini: personal accounts, 18+, US, English, History on.
 
 ## Tools
 
