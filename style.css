@@ -515,34 +515,43 @@ html.dark .rial-mcp-tab:hover {
   }
 }
 
-/* Connect card, the same template as the Workspace API card: the numbered steps on
-   the left, what the person clicks or copies on the right, a thin rule between them.
-   One column below 768px: steps first, then the action. */
+/* Connect card: each step is a row, its text on the left (45%) and its action on the
+   right (55%), with a thin rule between the columns. Only step 1 has an action: the
+   button belongs to step 1. Below 768px the action sits under step 1's text, above
+   step 2. The list and the action are grid items of the card (display: contents). */
 .rial-mcp-section {
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
-  padding: 0;
+  padding: 20px 20px 0;
+  counter-reset: rial-step;
 }
 
 .rial-mcp-section .rial-mcp-steps,
-.rial-mcp-section .rial-mcp-action {
-  min-width: 0;
-  padding: 20px;
-}
-
-.rial-mcp-section .rial-mcp-steps {
-  line-height: 1.6;
-}
-
 .rial-mcp-section .rial-mcp-steps ol {
-  gap: 24px;
+  display: contents;
 }
 
 .rial-mcp-section .rial-mcp-steps ol > li {
+  display: flex;
   align-items: flex-start;
   gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 24px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--rial-carbon);
+  counter-increment: rial-step;
+  order: 3;
+}
+
+.rial-mcp-section .rial-mcp-steps ol > li:first-child {
+  order: 1;
+  padding-bottom: 16px;
 }
 
 .rial-mcp-section .rial-mcp-steps ol > li::before {
+  content: counter(rial-step);
   width: 28px;
   height: 28px;
   font-size: 13px;
@@ -550,69 +559,62 @@ html.dark .rial-mcp-tab:hover {
 }
 
 .rial-mcp-section .rial-mcp-steps ol > li > p {
+  margin: 0;
   padding-top: 1px;
 }
 
 .rial-mcp-section .rial-mcp-action {
-  justify-content: flex-start;
-  border-top: 1px solid #ddd8d1;
+  order: 2;
+  min-width: 0;
+  margin: 0 0 24px 44px;
+  padding: 0;
+  border: 0;
 }
 
 @media (min-width: 768px) {
   .rial-mcp-section {
     grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
-    align-items: stretch;
+    padding: 32px 0 8px;
+    background-image: linear-gradient(#ddd8d1, #ddd8d1);
+    background-repeat: no-repeat;
+    background-size: 1px 100%;
+    background-position: 45% 0;
   }
 
-  .rial-mcp-section .rial-mcp-steps,
-  .rial-mcp-section .rial-mcp-action {
-    padding: 32px;
+  .rial-mcp-section .rial-mcp-steps ol > li {
+    grid-column: 1;
+    padding: 0 32px 24px;
+    order: 0;
+  }
+
+  .rial-mcp-section .rial-mcp-steps ol > li:first-child {
+    grid-row: 1;
+    padding-bottom: 24px;
   }
 
   .rial-mcp-section .rial-mcp-action {
-    border-top: 0;
-    border-left: 1px solid #ddd8d1;
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: 0 32px 24px;
   }
 }
 
-/* Code and URL boxes fill the column and scroll inside themselves; Copy sits at the
-   box's top right. */
+/* Code and URL boxes fill the column and scroll inside themselves. */
 .rial-mcp-section .rial-mcp-copy {
-  position: relative;
-  display: block;
-  padding: 10px 44px 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
   overflow: hidden;
 }
 
 .rial-mcp-section .rial-mcp-copy code {
   display: block;
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   white-space: pre;
   overflow-wrap: normal;
   scrollbar-width: thin;
-}
-
-.rial-mcp-section .rial-mcp-copy-button {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  color: var(--rial-carbon);
-  background: var(--rial-porcelain);
-  cursor: pointer;
-}
-
-.rial-mcp-section .rial-mcp-copy-button:hover {
-  background: #ddd8d1;
-}
-
-.rial-mcp-section .rial-mcp-copy-button:focus-visible {
-  outline: 2px solid var(--rial-carbon);
-  outline-offset: 1px;
 }
