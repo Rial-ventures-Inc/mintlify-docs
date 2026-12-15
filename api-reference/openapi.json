@@ -5,11 +5,11 @@
     "version": "0.1.0",
     "description": "Prove a photo is real. Base URL: https://api.rial.io",
     "contact": {
-      "name": "rial-platform team",
-      "url": "https://github.com/Rial-ventures-Inc/rial-platform"
+      "name": "Rial",
+      "email": "developers@rial.io"
     },
     "license": {
-      "name": "UNLICENSED — proprietary, internal use only"
+      "name": "UNLICENSED — proprietary"
     }
   },
   "servers": [
@@ -46,7 +46,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "rk_secret_<key>",
-        "description": "Secret API key, created in the dashboard under Settings → API. Send it as `Authorization: Bearer rk_secret_…` from your server only. Publishable keys (`pk_live_…`) are for the native SDKs and reach the capture endpoints alone. An unknown key returns 401."
+        "description": "Secret API key, created in the workspace under Settings → Account, section API. Send it as `Authorization: Bearer rk_secret_…` from your server only. Publishable keys (`pk_live_…`) are for the native SDKs and reach the capture endpoints alone. An unknown key returns 401."
       }
     },
     "schemas": {
@@ -85,6 +85,12 @@
             "type": "integer",
             "minimum": 0
           },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "verdict": {
             "anyOf": [
               {
@@ -119,7 +125,7 @@
                   },
                   "rial": {
                     "type": "boolean",
-                    "description": "True when the dashboard verdict is verified and no exposed fraud check tripped."
+                    "description": "True only when the verdict label is `verified`, no check in `signals` tripped and no check is `unavailable`."
                   },
                   "signals": {
                     "type": "array",
@@ -146,7 +152,7 @@
                       ]
                     },
                     "minItems": 1,
-                    "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`, `depth`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
+                    "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
                   }
                 },
                 "required": [
@@ -187,7 +193,7 @@
                   },
                   "rial": {
                     "type": "boolean",
-                    "description": "Rial/no Rial result of the audit, matching the dashboard."
+                    "description": "True only when the verdict label is `verified`, no check in `signals` tripped and no check is `unavailable`."
                   },
                   "signals": {
                     "type": "array",
@@ -256,14 +262,14 @@
                       ]
                     },
                     "minItems": 1,
-                    "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`, `depth`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
+                    "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
                   }
                 },
                 "required": [
                   "rial",
                   "signals"
                 ],
-                "description": "Verdict of an audit (`mode: \"audit\"`, a file that already existed). Includes the Rial/no Rial result and the checks that tripped. This is an analysis result, not proof of live capture."
+                "description": "Verdict of an audit (`mode: \"audit\"`, a file that already existed). Includes `rial` and the checks that tripped. This is an analysis result, not proof of live capture."
               }
             ]
           },
@@ -278,7 +284,8 @@
               },
               "accuracy_m": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "description": "The margin of the fix, in meters, as the device reported it. `0` means not reported."
               },
               "derived_from": {
                 "type": "string",
@@ -356,15 +363,18 @@
               },
               "distance_m": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Meters between the address and the device fix."
               },
               "threshold_m": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "description": "The pass distance: 100 m plus `gps_accuracy_m`."
               },
               "gps_accuracy_m": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "description": "The margin of the fix, in meters, as the device reported it."
               },
               "geocode_ref": {
                 "type": "string"
@@ -376,7 +386,7 @@
             "required": [
               "status"
             ],
-            "description": "Whether the photo was taken at `expected_location`. `verified` within GPS tolerance; `no_match` somewhere else; `ungeocoded` when the address or the fix could not be resolved; `rejected` when the device reported a mock location."
+            "description": "Whether the photo was taken at `expected_location`. Rial compares the address with the GPS fix the device reported. `verified` when the fix is within 100 m of the address plus the margin the device reported (`threshold_m`); `no_match` when it is farther, or when the device reported no margin or a margin above 100 m; `ungeocoded` when the address could not be placed precisely or there was no GPS fix; `rejected` when the device reported a mock location; `not_applicable` when the photo was uploaded, not captured."
           },
           "object_match": {
             "type": "object",
@@ -397,6 +407,28 @@
               "status"
             ],
             "description": "Object-check result. Present when an object check was requested globally or on an image step. With step-only configuration the status is the worst step result and expected_object is omitted. Independent of the fraud verdict."
+          },
+          "claim_match": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "match",
+                  "mismatch",
+                  "inconclusive"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "status",
+              "reason"
+            ],
+            "description": "Claim-check result: whether the photo shows what `claim_description` says. Present when you sent `claim_description`, whatever `object_match` says; it lands a few seconds after `object_match`. `reason` is one short sentence. `inconclusive` covers claims a photo cannot show and checks that could not run. Independent of the fraud verdict."
           },
           "object_matches": {
             "type": "object",
@@ -718,40 +750,62 @@
                     "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
                   },
                   "ai": {
-                    "type": "object",
-                    "properties": {
-                      "detected": {
-                        "type": "boolean"
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "detected": {
+                            "type": "boolean"
+                          },
+                          "ai_generated": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "detected",
+                          "ai_generated"
+                        ],
+                        "description": "The AI check of a short clip (under 5 s), read whole by the tenant's AI provider: `detected` is the provider's verdict on the clip, `ai_generated` its probability that the clip is AI-generated. A video step's AI verdict is this, never its poster's `ai_detection`; a clip of 5 s or more has no AI reading here."
                       },
-                      "frames_evaluated": {
-                        "type": "integer",
-                        "minimum": 0
-                      },
-                      "flagged_ratio": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 1
-                      },
-                      "longest_run_ms": {
-                        "type": "integer",
-                        "minimum": 0
-                      },
-                      "flagged_at_ms": {
-                        "type": "array",
-                        "items": {
-                          "type": "integer",
-                          "minimum": 0
-                        }
+                      {
+                        "type": "object",
+                        "properties": {
+                          "detected": {
+                            "type": "boolean"
+                          },
+                          "frames_evaluated": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "flagged_ratio": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "longest_run_ms": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "flagged_at_ms": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        },
+                        "required": [
+                          "detected",
+                          "frames_evaluated",
+                          "flagged_ratio",
+                          "longest_run_ms",
+                          "flagged_at_ms"
+                        ],
+                        "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
                       }
-                    },
-                    "required": [
-                      "detected",
-                      "frames_evaluated",
-                      "flagged_ratio",
-                      "longest_run_ms",
-                      "flagged_at_ms"
-                    ],
-                    "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
+                    ]
                   },
                   "reverse": {
                     "type": "object",
@@ -826,7 +880,7 @@
                     "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
                   }
                 },
-                "description": "One entry per check that ran on the clip; a missing entry was not evaluated, never clean."
+                "description": "One entry per check that ran on the clip; a missing entry was not evaluated, never clean. `ai` is the whole-clip reading on analyses since 2026-10 and the per-frame persistence on older ones."
               },
               "analyzed_at": {
                 "type": "string",
@@ -841,9 +895,6 @@
               "analyzed_at"
             ],
             "description": "Analysis of a video-step clip, sampled at one frame per second and run through the same checks a photo gets. Written asynchronously after capture — poll or use webhooks; absent until the worker has run."
-          },
-          "ocr_primary": {
-            "type": "string"
           },
           "similar_photo": {
             "type": "object",
@@ -1047,7 +1098,7 @@
           "expires_at",
           "captures_count"
         ],
-        "description": "A verification as your API key sees it. `verdict` appears once analysis finished; `object_match`, `location_match` and `condition` appear when you asked for them and the check ran. Your `metadata` is not echoed back: keep the `id`."
+        "description": "A verification as your API key sees it. `verdict` appears once analysis finished; `object_match`, `claim_match`, `location_match` and `condition` appear when you asked for them and the check ran. Your `metadata` is echoed back when present."
       },
       "AuditVerification": {
         "type": "object",
@@ -1084,6 +1135,12 @@
             "type": "integer",
             "minimum": 0
           },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "verdict": {
             "type": "object",
             "properties": {
@@ -1116,7 +1173,7 @@
               },
               "rial": {
                 "type": "boolean",
-                "description": "Rial/no Rial result of the audit, matching the dashboard."
+                "description": "True only when the verdict label is `verified`, no check in `signals` tripped and no check is `unavailable`."
               },
               "signals": {
                 "type": "array",
@@ -1185,14 +1242,14 @@
                   ]
                 },
                 "minItems": 1,
-                "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`, `depth`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
+                "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
               }
             },
             "required": [
               "rial",
               "signals"
             ],
-            "description": "Verdict of an audit (`mode: \"audit\"`, a file that already existed). Includes the Rial/no Rial result and the checks that tripped. This is an analysis result, not proof of live capture."
+            "description": "Verdict of an audit (`mode: \"audit\"`, a file that already existed). Includes `rial` and the checks that tripped. This is an analysis result, not proof of live capture."
           },
           "location": {
             "type": "object",
@@ -1205,7 +1262,8 @@
               },
               "accuracy_m": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "description": "The margin of the fix, in meters, as the device reported it. `0` means not reported."
               },
               "derived_from": {
                 "type": "string",
@@ -1283,15 +1341,18 @@
               },
               "distance_m": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Meters between the address and the device fix."
               },
               "threshold_m": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "description": "The pass distance: 100 m plus `gps_accuracy_m`."
               },
               "gps_accuracy_m": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "description": "The margin of the fix, in meters, as the device reported it."
               },
               "geocode_ref": {
                 "type": "string"
@@ -1303,7 +1364,7 @@
             "required": [
               "status"
             ],
-            "description": "Whether the photo was taken at `expected_location`. `verified` within GPS tolerance; `no_match` somewhere else; `ungeocoded` when the address or the fix could not be resolved; `rejected` when the device reported a mock location."
+            "description": "Whether the photo was taken at `expected_location`. Rial compares the address with the GPS fix the device reported. `verified` when the fix is within 100 m of the address plus the margin the device reported (`threshold_m`); `no_match` when it is farther, or when the device reported no margin or a margin above 100 m; `ungeocoded` when the address could not be placed precisely or there was no GPS fix; `rejected` when the device reported a mock location; `not_applicable` when the photo was uploaded, not captured."
           },
           "object_match": {
             "type": "object",
@@ -1324,6 +1385,28 @@
               "status"
             ],
             "description": "Object-check result. Present when an object check was requested globally or on an image step. With step-only configuration the status is the worst step result and expected_object is omitted. Independent of the fraud verdict."
+          },
+          "claim_match": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "match",
+                  "mismatch",
+                  "inconclusive"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "status",
+              "reason"
+            ],
+            "description": "Claim-check result: whether the photo shows what `claim_description` says. Present when you sent `claim_description`, whatever `object_match` says; it lands a few seconds after `object_match`. `reason` is one short sentence. `inconclusive` covers claims a photo cannot show and checks that could not run. Independent of the fraud verdict."
           },
           "object_matches": {
             "type": "object",
@@ -1645,40 +1728,62 @@
                     "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
                   },
                   "ai": {
-                    "type": "object",
-                    "properties": {
-                      "detected": {
-                        "type": "boolean"
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "detected": {
+                            "type": "boolean"
+                          },
+                          "ai_generated": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "detected",
+                          "ai_generated"
+                        ],
+                        "description": "The AI check of a short clip (under 5 s), read whole by the tenant's AI provider: `detected` is the provider's verdict on the clip, `ai_generated` its probability that the clip is AI-generated. A video step's AI verdict is this, never its poster's `ai_detection`; a clip of 5 s or more has no AI reading here."
                       },
-                      "frames_evaluated": {
-                        "type": "integer",
-                        "minimum": 0
-                      },
-                      "flagged_ratio": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 1
-                      },
-                      "longest_run_ms": {
-                        "type": "integer",
-                        "minimum": 0
-                      },
-                      "flagged_at_ms": {
-                        "type": "array",
-                        "items": {
-                          "type": "integer",
-                          "minimum": 0
-                        }
+                      {
+                        "type": "object",
+                        "properties": {
+                          "detected": {
+                            "type": "boolean"
+                          },
+                          "frames_evaluated": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "flagged_ratio": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "longest_run_ms": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "flagged_at_ms": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        },
+                        "required": [
+                          "detected",
+                          "frames_evaluated",
+                          "flagged_ratio",
+                          "longest_run_ms",
+                          "flagged_at_ms"
+                        ],
+                        "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
                       }
-                    },
-                    "required": [
-                      "detected",
-                      "frames_evaluated",
-                      "flagged_ratio",
-                      "longest_run_ms",
-                      "flagged_at_ms"
-                    ],
-                    "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
+                    ]
                   },
                   "reverse": {
                     "type": "object",
@@ -1753,7 +1858,7 @@
                     "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
                   }
                 },
-                "description": "One entry per check that ran on the clip; a missing entry was not evaluated, never clean."
+                "description": "One entry per check that ran on the clip; a missing entry was not evaluated, never clean. `ai` is the whole-clip reading on analyses since 2026-10 and the per-frame persistence on older ones."
               },
               "analyzed_at": {
                 "type": "string",
@@ -1768,9 +1873,6 @@
               "analyzed_at"
             ],
             "description": "Analysis of a video-step clip, sampled at one frame per second and run through the same checks a photo gets. Written asynchronously after capture — poll or use webhooks; absent until the worker has run."
-          },
-          "ocr_primary": {
-            "type": "string"
           },
           "similar_photo": {
             "type": "object",
@@ -2026,7 +2128,7 @@
           "max_captures": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 20,
+            "maximum": 30,
             "description": "How many anonymous photos to ask for. Use this or `steps`, never both. Default 1."
           },
           "steps": {
@@ -2049,7 +2151,7 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "title": {
                           "type": "string",
@@ -2075,13 +2177,13 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "value": {
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         }
                       },
                       "required": [
@@ -2095,7 +2197,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 64,
-                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                       "description": "Stable id of the step. Its answer or photos come back under this key."
                     },
                     "type": {
@@ -2163,6 +2265,15 @@
                       "minItems": 1,
                       "maxItems": 6,
                       "description": "Aspects to score on this photo. Overrides the verification-level value."
+                    },
+                    "skip_reason": {
+                      "type": "string",
+                      "enum": [
+                        "skipped",
+                        "not_on_vehicle",
+                        "choose"
+                      ],
+                      "description": "Offer a confirmed skip on an optional step (`min: 0`). `skipped`: the person chose not to take it, no reason asked. `not_on_vehicle`: the part does not exist on this item. `choose`: the person picks the reason (`not_on_vehicle`, `no_access`, `obstructed`, `other`). Reports show the step with this reason instead of as missing."
                     }
                   },
                   "required": [
@@ -2187,7 +2298,7 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "title": {
                           "type": "string",
@@ -2213,13 +2324,13 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "value": {
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         }
                       },
                       "required": [
@@ -2233,7 +2344,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 64,
-                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                       "description": "Stable id of the step. Its answer or photos come back under this key."
                     },
                     "type": {
@@ -2314,7 +2425,7 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "title": {
                           "type": "string",
@@ -2340,13 +2451,13 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "value": {
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         }
                       },
                       "required": [
@@ -2360,7 +2471,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 64,
-                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                       "description": "Stable id of the step. Its answer or photos come back under this key."
                     },
                     "type": {
@@ -2446,7 +2557,7 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "title": {
                           "type": "string",
@@ -2472,13 +2583,13 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "value": {
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         }
                       },
                       "required": [
@@ -2492,7 +2603,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 64,
-                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                       "description": "Stable id of the step. Its answer or photos come back under this key."
                     },
                     "type": {
@@ -2577,7 +2688,7 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "title": {
                           "type": "string",
@@ -2603,13 +2714,13 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "value": {
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         }
                       },
                       "required": [
@@ -2623,7 +2734,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 64,
-                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                       "description": "Stable id of the step. Its answer or photos come back under this key."
                     },
                     "type": {
@@ -2657,7 +2768,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 64,
-                            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                           },
                           "label": {
                             "type": "string",
@@ -2699,7 +2810,7 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "title": {
                           "type": "string",
@@ -2725,13 +2836,13 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         },
                         "value": {
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64,
-                          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                         }
                       },
                       "required": [
@@ -2745,7 +2856,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 64,
-                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                       "description": "Stable id of the step. Its answer or photos come back under this key."
                     },
                     "type": {
@@ -2787,9 +2898,16 @@
           "expires_in_seconds": {
             "type": "integer",
             "minimum": 60,
-            "maximum": 86400,
+            "maximum": 2592000,
             "default": 3600,
-            "description": "How long the capture link stays open, in seconds. Default 3600 (one hour), max 86400."
+            "description": "How long the capture link stays open, in seconds. Default 3600 (one hour), max 2592000 (30 days)."
+          },
+          "no_expiry": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Dashboard only: the link never expires. Overrides `expires_in_seconds`."
           },
           "seal": {
             "type": "boolean",
@@ -2803,6 +2921,10 @@
               "audit"
             ],
             "description": "`verification` (photo taken live, default) or `audit` (a file that already exists, uploaded through the API)."
+          },
+          "expose_result": {
+            "type": "boolean",
+            "description": "Let whoever holds the token read the verdict from the browser, with `@rial/web`. Only with `mode: \"audit\"`. Default false: the browser only learns the status, and your backend reads the verdict with its key."
           },
           "context": {
             "type": "object",
@@ -2886,6 +3008,15 @@
             "maxLength": 2000,
             "description": "Full plain-text message shown after submitting content. HTML, markdown and variables are not interpreted. Omit on create or send null on PATCH to use the default."
           },
+          "upload_notice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Plain-text notice shown under the progress bar while the capture uploads. HTML, markdown and variables are not interpreted. Omit on create or send null on PATCH to show none."
+          },
           "metadata": {
             "type": "object",
             "additionalProperties": {
@@ -2919,6 +3050,12 @@
             "minLength": 1,
             "maxLength": 200,
             "description": "What must appear in the photo, e.g. `\"car\"`. Turns on `object_match`."
+          },
+          "claim_description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "What the claimant says happened, e.g. `\"arrived with a cracked screen\"`. Needs an object check; turns on `claim_match`."
           },
           "condition_aspects": {
             "type": "array",
@@ -3072,7 +3209,7 @@
           "expires_in_seconds": {
             "type": "integer",
             "minimum": 60,
-            "maximum": 86400,
+            "maximum": 2592000,
             "description": "How long the link stays open. Replaces the template default."
           },
           "notify_email": {
@@ -3334,10 +3471,50 @@
                   "suspicious",
                   "failed"
                 ]
+              },
+              "reason_code": {
+                "type": "string",
+                "enum": [
+                  "screen_detected",
+                  "ai_generated",
+                  "context_mismatch",
+                  "reverse_search_match"
+                ],
+                "description": "Which signal drove a non-`verified` label, in priority order (screen > AI > context > reverse search) when more than one tripped. Absent on `verified` verdicts."
+              },
+              "signals": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "screen_detected",
+                    "ai_detected",
+                    "found_online"
+                  ]
+                }
+              },
+              "rial_capture": {
+                "type": "object",
+                "properties": {
+                  "captured_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "captured_at",
+                  "url"
+                ],
+                "description": "The uploaded file is a Rial capture: Rial’s own signature on its exact bytes names it. When it was taken and its public result. Nothing about who took it, where or with what."
               }
             },
             "required": [
-              "label"
+              "label",
+              "signals"
             ]
           }
         },
@@ -3398,6 +3575,7 @@
                 "key",
                 "type"
               ],
+              "additionalProperties": {},
               "description": "One normalized capture-spec step (see `stepsInputSchema`)."
             }
           },
@@ -3412,7 +3590,8 @@
           },
           "expected_info": {
             "type": "object",
-            "properties": {}
+            "properties": {},
+            "additionalProperties": {}
           },
           "expected_location": {
             "type": "string"
@@ -3449,6 +3628,12 @@
             "minLength": 1,
             "maxLength": 2000,
             "description": "Full plain-text message shown after submitting content. HTML, markdown and variables are not interpreted. Omit on create or send null on PATCH to use the default."
+          },
+          "upload_notice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Plain-text notice shown under the progress bar while the capture uploads. HTML, markdown and variables are not interpreted. Omit on create or send null on PATCH to show none."
           },
           "identification": {
             "type": "object",
@@ -3508,6 +3693,7 @@
           "status": {
             "type": "string",
             "enum": [
+              "draft",
               "active",
               "paused"
             ]
@@ -4314,7 +4500,7 @@
                     "fields": [
                       {
                         "path": "config.max_captures",
-                        "message": "must be ≤ 20"
+                        "message": "must be ≤ 30"
                       }
                     ]
                   }
@@ -4389,10 +4575,11 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "description": "Soft cap; adapters may return fewer.",
-              "example": 20
+              "example": 20,
+              "description": "Soft cap; adapters may return fewer."
             },
             "required": false,
+            "description": "Soft cap; adapters may return fewer.",
             "name": "limit",
             "in": "query"
           },
@@ -4402,6 +4589,7 @@
               "description": "Opaque cursor from a previous response. Treat as a black box."
             },
             "required": false,
+            "description": "Opaque cursor from a previous response. Treat as a black box.",
             "name": "cursor",
             "in": "query"
           },
@@ -4419,20 +4607,19 @@
               "description": "Exact match on verification status."
             },
             "required": false,
+            "description": "Exact match on verification status.",
             "name": "status",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "verified",
-                "suspicious",
-                "failed"
-              ],
-              "description": "Exact match on `verdict.label`. Pending verifications never match."
+              "pattern": "^(verified|suspicious|failed)(,(verified|suspicious|failed))*$",
+              "description": "Exact match on `verdict.label`: `verified`, `suspicious` or `failed`, or several separated by commas to match any of them (`suspicious,failed`). Pending verifications never match.",
+              "example": "suspicious,failed"
             },
             "required": false,
+            "description": "Exact match on `verdict.label`: `verified`, `suspicious` or `failed`, or several separated by commas to match any of them (`suspicious,failed`). Pending verifications never match.",
             "name": "verdict",
             "in": "query"
           },
@@ -4448,46 +4635,51 @@
               "description": "Exact match on `verdict.reason_code`. Verifications with no verdict, or a `verified` verdict, never match."
             },
             "required": false,
+            "description": "Exact match on `verdict.reason_code`. Verifications with no verdict, or a `verified` verdict, never match.",
             "name": "reason_code",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Inclusive lower bound on `created_at`. ISO 8601 date or date-time.",
-              "example": "2026-07-01T00:00:00.000Z"
+              "example": "2026-07-01T00:00:00.000Z",
+              "description": "Inclusive lower bound on `created_at`. ISO 8601 date or date-time."
             },
             "required": false,
+            "description": "Inclusive lower bound on `created_at`. ISO 8601 date or date-time.",
             "name": "from",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Inclusive upper bound on `created_at`. ISO 8601 date or date-time.",
-              "example": "2026-07-31T23:59:59.999Z"
+              "example": "2026-07-31T23:59:59.999Z",
+              "description": "Inclusive upper bound on `created_at`. ISO 8601 date or date-time."
             },
             "required": false,
+            "description": "Inclusive upper bound on `created_at`. ISO 8601 date or date-time.",
             "name": "to",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Exact match against `config.metadata[<key>]`. Repeatable with different keys (ANDed). Literal param name is `metadata.` followed by the metadata key, e.g. `metadata.client_label=estancia-la-julia`.",
-              "example": "estancia-la-julia"
+              "example": "estancia-la-julia",
+              "description": "Exact match against `config.metadata[<key>]`. Repeatable with different keys (ANDed). Literal param name is `metadata.` followed by the metadata key, e.g. `metadata.client_label=estancia-la-julia`."
             },
             "required": false,
+            "description": "Exact match against `config.metadata[<key>]`. Repeatable with different keys (ANDed). Literal param name is `metadata.` followed by the metadata key, e.g. `metadata.client_label=estancia-la-julia`.",
             "name": "metadata.<key>",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Exact match against `ocr.primary` of any capture on the verification.",
-              "example": "AB123CD"
+              "example": "AB123CD",
+              "description": "Exact match against `ocr.primary` of any capture on the verification."
             },
             "required": false,
+            "description": "Exact match against `ocr.primary` of any capture on the verification.",
             "name": "caravana",
             "in": "query"
           },
@@ -4501,6 +4693,7 @@
               "description": "Provenance split. `audit` matches `config.mode = audit` or an upload-only step spec (link-template audits that never stamp `mode`). `verification` is everything else — live capture, including rows that omit `mode`."
             },
             "required": false,
+            "description": "Provenance split. `audit` matches `config.mode = audit` or an upload-only step spec (link-template audits that never stamp `mode`). `verification` is everything else — live capture, including rows that omit `mode`.",
             "name": "mode",
             "in": "query"
           },
@@ -4510,10 +4703,11 @@
               "minLength": 2,
               "maxLength": 40,
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Matches the template and all its historical URL slugs after renames. An unknown or deleted template falls back to an exact stored slug match. Verifications minted without a template never match.",
-              "example": "warehouse-intake"
+              "example": "warehouse-intake",
+              "description": "Matches the template and all its historical URL slugs after renames. An unknown or deleted template falls back to an exact stored slug match. Verifications minted without a template never match."
             },
             "required": false,
+            "description": "Matches the template and all its historical URL slugs after renames. An unknown or deleted template falls back to an exact stored slug match. Verifications minted without a template never match.",
             "name": "template_slug",
             "in": "query"
           }
@@ -4558,6 +4752,10 @@
                       "object_match": {
                         "status": "match",
                         "expected_object": "car"
+                      },
+                      "claim_match": {
+                        "status": "match",
+                        "reason": "The rear bumper is dented on the left side."
                       },
                       "location_match": {
                         "status": "verified",
@@ -4604,7 +4802,7 @@
                     "fields": [
                       {
                         "path": "config.max_captures",
-                        "message": "must be ≤ 20"
+                        "message": "must be ≤ 30"
                       }
                     ]
                   }
@@ -4648,10 +4846,11 @@
             "schema": {
               "type": "string",
               "pattern": "^vfy_[0-9A-HJKMNP-TV-Z]{26}$",
-              "description": "ULID with `vfy_` prefix.",
-              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX"
+              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
+              "description": "ULID with `vfy_` prefix."
             },
             "required": true,
+            "description": "ULID with `vfy_` prefix.",
             "name": "id",
             "in": "path"
           }
@@ -4680,6 +4879,10 @@
                   "object_match": {
                     "status": "match",
                     "expected_object": "car"
+                  },
+                  "claim_match": {
+                    "status": "match",
+                    "reason": "The rear bumper is dented on the left side."
                   },
                   "location_match": {
                     "status": "verified",
@@ -4737,10 +4940,11 @@
             "schema": {
               "type": "string",
               "pattern": "^vfy_[0-9A-HJKMNP-TV-Z]{26}$",
-              "description": "ULID with `vfy_` prefix.",
-              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX"
+              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
+              "description": "ULID with `vfy_` prefix."
             },
             "required": true,
+            "description": "ULID with `vfy_` prefix.",
             "name": "id",
             "in": "path"
           }
@@ -5044,16 +5248,17 @@
           "Verifications"
         ],
         "summary": "Get the share-safe result",
-        "description": "The share-safe view: status and verdict label, nothing else. No key needed.",
+        "description": "The share-safe view: status, photo, verdict label, its reason and the signals that fired. No location, device or ids. No key needed.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^vfy_[0-9A-HJKMNP-TV-Z]{26}$",
-              "description": "ULID with `vfy_` prefix.",
-              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX"
+              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
+              "description": "ULID with `vfy_` prefix."
             },
             "required": true,
+            "description": "ULID with `vfy_` prefix.",
             "name": "id",
             "in": "path"
           }
@@ -5083,7 +5288,8 @@
                     }
                   ],
                   "verdict": {
-                    "label": "verified"
+                    "label": "verified",
+                    "signals": []
                   }
                 }
               }
@@ -5125,10 +5331,11 @@
             "schema": {
               "type": "string",
               "pattern": "^vfy_[0-9A-HJKMNP-TV-Z]{26}$",
-              "description": "ULID with `vfy_` prefix.",
-              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX"
+              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
+              "description": "ULID with `vfy_` prefix."
             },
             "required": true,
+            "description": "ULID with `vfy_` prefix.",
             "name": "id",
             "in": "path"
           }
@@ -5158,7 +5365,8 @@
                           },
                           "payload": {
                             "type": "object",
-                            "properties": {}
+                            "properties": {},
+                            "additionalProperties": {}
                           }
                         },
                         "required": [
@@ -5231,10 +5439,11 @@
             "schema": {
               "type": "string",
               "pattern": "^vfy_[0-9A-HJKMNP-TV-Z]{26}$",
-              "description": "ULID with `vfy_` prefix.",
-              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX"
+              "example": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
+              "description": "ULID with `vfy_` prefix."
             },
             "required": true,
+            "description": "ULID with `vfy_` prefix.",
             "name": "id",
             "in": "path"
           }
@@ -5276,6 +5485,10 @@
                   "object_match": {
                     "status": "match",
                     "expected_object": "car"
+                  },
+                  "claim_match": {
+                    "status": "match",
+                    "reason": "The rear bumper is dented on the left side."
                   },
                   "location_match": {
                     "status": "verified",
@@ -5391,8 +5604,8 @@
                 "properties": {
                   "image": {
                     "type": "string",
-                    "description": "The photo: image/jpeg, image/png, image/webp, image/heic or image/heif. Up to 4 MB; larger photos go through the regular audit flow.",
-                    "format": "binary"
+                    "format": "binary",
+                    "description": "The photo: image/jpeg, image/png, image/webp, image/heic or image/heif. Up to 4 MB; larger photos go through the regular audit flow."
                   },
                   "checks": {
                     "type": "string",
@@ -5929,7 +6142,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -5955,13 +6168,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -5975,7 +6188,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -6043,6 +6256,15 @@
                               "minItems": 1,
                               "maxItems": 6,
                               "description": "Aspects to score on this photo. Overrides the verification-level value."
+                            },
+                            "skip_reason": {
+                              "type": "string",
+                              "enum": [
+                                "skipped",
+                                "not_on_vehicle",
+                                "choose"
+                              ],
+                              "description": "Offer a confirmed skip on an optional step (`min: 0`). `skipped`: the person chose not to take it, no reason asked. `not_on_vehicle`: the part does not exist on this item. `choose`: the person picks the reason (`not_on_vehicle`, `no_access`, `obstructed`, `other`). Reports show the step with this reason instead of as missing."
                             }
                           },
                           "required": [
@@ -6067,7 +6289,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -6093,13 +6315,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -6113,7 +6335,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -6194,7 +6416,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -6220,13 +6442,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -6240,7 +6462,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -6326,7 +6548,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -6352,13 +6574,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -6372,7 +6594,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -6457,7 +6679,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -6483,13 +6705,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -6503,7 +6725,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -6537,7 +6759,7 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 64,
-                                    "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                   },
                                   "label": {
                                     "type": "string",
@@ -6579,7 +6801,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -6605,13 +6827,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -6625,7 +6847,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -6667,7 +6889,7 @@
                   "expires_in_seconds": {
                     "type": "integer",
                     "minimum": 60,
-                    "maximum": 86400,
+                    "maximum": 2592000,
                     "default": 3600,
                     "description": "How long each verification minted from the link stays open, in seconds. Default 3600."
                   },
@@ -6799,6 +7021,12 @@
                     "minLength": 1,
                     "maxLength": 2000,
                     "description": "Full plain-text message shown after submitting content. HTML, markdown and variables are not interpreted. Omit on create or send null on PATCH to use the default."
+                  },
+                  "upload_notice": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "Plain-text notice shown under the progress bar while the capture uploads. HTML, markdown and variables are not interpreted. Omit on create or send null on PATCH to show none."
                   },
                   "identification": {
                     "type": "object",
@@ -7033,10 +7261,11 @@
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Template slug — lowercase `[a-z0-9-]`.",
-              "example": "warehouse-intake"
+              "example": "warehouse-intake",
+              "description": "Template slug — lowercase `[a-z0-9-]`."
             },
             "required": true,
+            "description": "Template slug — lowercase `[a-z0-9-]`.",
             "name": "slug",
             "in": "path"
           }
@@ -7095,7 +7324,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -7121,13 +7350,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -7141,7 +7370,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -7209,6 +7438,15 @@
                               "minItems": 1,
                               "maxItems": 6,
                               "description": "Aspects to score on this photo. Overrides the verification-level value."
+                            },
+                            "skip_reason": {
+                              "type": "string",
+                              "enum": [
+                                "skipped",
+                                "not_on_vehicle",
+                                "choose"
+                              ],
+                              "description": "Offer a confirmed skip on an optional step (`min: 0`). `skipped`: the person chose not to take it, no reason asked. `not_on_vehicle`: the part does not exist on this item. `choose`: the person picks the reason (`not_on_vehicle`, `no_access`, `obstructed`, `other`). Reports show the step with this reason instead of as missing."
                             }
                           },
                           "required": [
@@ -7233,7 +7471,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -7259,13 +7497,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -7279,7 +7517,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -7360,7 +7598,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -7386,13 +7624,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -7406,7 +7644,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -7492,7 +7730,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -7518,13 +7756,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -7538,7 +7776,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -7623,7 +7861,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -7649,13 +7887,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -7669,7 +7907,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -7703,7 +7941,7 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 64,
-                                    "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                   },
                                   "label": {
                                     "type": "string",
@@ -7745,7 +7983,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "title": {
                                   "type": "string",
@@ -7771,13 +8009,13 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 },
                                 "value": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64,
-                                  "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                                 }
                               },
                               "required": [
@@ -7791,7 +8029,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64,
-                              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
                               "description": "Stable id of the step. Its answer or photos come back under this key."
                             },
                             "type": {
@@ -7832,7 +8070,7 @@
                   "expires_in_seconds": {
                     "type": "integer",
                     "minimum": 60,
-                    "maximum": 86400
+                    "maximum": 2592000
                   },
                   "metadata": {
                     "type": "object",
@@ -7953,7 +8191,8 @@
                     ],
                     "enum": [
                       "es",
-                      "en"
+                      "en",
+                      null
                     ]
                   },
                   "notify_subject_template": {
@@ -7978,6 +8217,15 @@
                     "minLength": 1,
                     "maxLength": 2000,
                     "description": "Full plain-text message shown after submitting content. HTML, markdown and variables are not interpreted. Omit on create or send null on PATCH to use the default."
+                  },
+                  "upload_notice": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "Plain-text notice shown under the progress bar while the capture uploads. HTML, markdown and variables are not interpreted. Omit on create or send null on PATCH to show none."
                   },
                   "identification": {
                     "type": [
@@ -8184,10 +8432,11 @@
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Template slug — lowercase `[a-z0-9-]`.",
-              "example": "warehouse-intake"
+              "example": "warehouse-intake",
+              "description": "Template slug — lowercase `[a-z0-9-]`."
             },
             "required": true,
+            "description": "Template slug — lowercase `[a-z0-9-]`.",
             "name": "slug",
             "in": "path"
           }
@@ -8277,10 +8526,11 @@
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Template slug — lowercase `[a-z0-9-]`.",
-              "example": "warehouse-intake"
+              "example": "warehouse-intake",
+              "description": "Template slug — lowercase `[a-z0-9-]`."
             },
             "required": true,
+            "description": "Template slug — lowercase `[a-z0-9-]`.",
             "name": "slug",
             "in": "path"
           }
@@ -8359,7 +8609,8 @@
                           },
                           "subject": {
                             "type": "object",
-                            "properties": {}
+                            "properties": {},
+                            "additionalProperties": {}
                           }
                         },
                         "required": [
@@ -8443,7 +8694,8 @@
                   },
                   "required": [
                     "error"
-                  ]
+                  ],
+                  "additionalProperties": {}
                 }
               }
             }
@@ -8492,10 +8744,11 @@
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Template slug — lowercase `[a-z0-9-]`.",
-              "example": "warehouse-intake"
+              "example": "warehouse-intake",
+              "description": "Template slug — lowercase `[a-z0-9-]`."
             },
             "required": true,
+            "description": "Template slug — lowercase `[a-z0-9-]`.",
             "name": "slug",
             "in": "path"
           }
@@ -8646,7 +8899,8 @@
                   },
                   "required": [
                     "error"
-                  ]
+                  ],
+                  "additionalProperties": {}
                 }
               }
             }
@@ -8782,10 +9036,11 @@
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Template slug — lowercase `[a-z0-9-]`.",
-              "example": "warehouse-intake"
+              "example": "warehouse-intake",
+              "description": "Template slug — lowercase `[a-z0-9-]`."
             },
             "required": true,
+            "description": "Template slug — lowercase `[a-z0-9-]`.",
             "name": "slug",
             "in": "path"
           }
@@ -8820,7 +9075,7 @@
                 },
                 "example": {
                   "verification_id": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
-                  "capture_url": "https://staging.verify.rial.io/v/vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
+                  "capture_url": "https://verify.rial.io/v/vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
                   "simulation": true
                 }
               }
@@ -8907,10 +9162,11 @@
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Template slug — lowercase `[a-z0-9-]`.",
-              "example": "warehouse-intake"
+              "example": "warehouse-intake",
+              "description": "Template slug — lowercase `[a-z0-9-]`."
             },
             "required": true,
+            "description": "Template slug — lowercase `[a-z0-9-]`.",
             "name": "slug",
             "in": "path"
           }
@@ -9319,10 +9575,11 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,64}$",
-              "description": "Database id — stable across re-uploads.",
-              "example": "db_01hz3k9m2q"
+              "example": "db_01hz3k9m2q",
+              "description": "Database id — stable across re-uploads."
             },
             "required": true,
+            "description": "Database id — stable across re-uploads.",
             "name": "id",
             "in": "path"
           }
@@ -9461,10 +9718,11 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,64}$",
-              "description": "Database id — stable across re-uploads.",
-              "example": "db_01hz3k9m2q"
+              "example": "db_01hz3k9m2q",
+              "description": "Database id — stable across re-uploads."
             },
             "required": true,
+            "description": "Database id — stable across re-uploads.",
             "name": "id",
             "in": "path"
           }

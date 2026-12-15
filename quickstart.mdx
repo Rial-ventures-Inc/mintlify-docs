@@ -8,7 +8,7 @@ Base URL: `https://api.rial.io`
 
 <Steps>
   <Step title="Get an API key">
-    Dashboard → **Settings → API** → create a key. Copy it once; it's not shown again.
+    [Workspace → **Settings → Account**, section **API**](https://app.rial.io/account#api) → create a key. Copy it once; it's not shown again.
 
     ```bash
     export RIAL_API_KEY=rk_secret_...
@@ -114,6 +114,14 @@ Have the photo already? See [Audits](/audits).
   ],
   "expected_location": "Av. Córdoba 5635, Buenos Aires"
 }
+```
+
+## Build it with a coding agent
+
+The Rial skill teaches your coding agent the API, capture links, templates, audits and webhooks. Install it:
+
+```bash
+npx skills add https://app.rial.io/skills/rial-integration.zip
 ```
 
 ## Reuse it: publish a template

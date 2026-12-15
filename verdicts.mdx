@@ -22,8 +22,9 @@ pending → partially_captured → completed | expired | failed
 
 | Field | Meaning |
 | --- | --- |
-| `rial` | `true` when no check tripped. **Branch on this.** |
+| `rial` | `true` when no check tripped and every check ran. **Branch on this.** |
 | `signals` | The checks that tripped: `screen_detected`, `ai_detected`, `found_online`. Empty when `rial` is `true`. |
+| `unavailable` | Checks that could not run: `screen`, `ai`, `reverse`, `context`. Present only when a check did not run. `rial` is then `false`: the photo was not fully checked, which is not a finding. |
 
 ## Which checks run
 
@@ -33,7 +34,7 @@ Rial picks them from what you send. On an audit you can narrow them with `checks
 | --- | --- | --- |
 | Always, on every photo | Is this a photo of a screen? Does it look AI-generated? | `screen_detected`, `ai_detected` |
 | On an audit | Is this image already online? | `found_online` |
-| When you describe the photo (`expected_object`, `context`) | Does it show that? | `object_match`, `context_match` |
+| When you describe the photo (`expected_object`) | Does it show that? | `object_match` |
 | When you send `condition_aspects` | In what condition? | `condition` |
 | When you send `expected_location` | Was it taken there? | `location_match` |
 
@@ -46,18 +47,40 @@ Each one is switched on by a field at creation and comes back next to the verdic
 | `expected_object: "2021 Toyota Corolla"` | `object_match: { status: "match" \| "mismatch" \| "inconclusive" }` |
 | `expected_location: "Av. Córdoba 5635, Buenos Aires"` | `location_match: { status: "verified" \| "no_match" \| "ungeocoded", distance_m }` |
 | `condition_aspects: ["paint", "tires"]` | `condition: { score: 7.8, label: "good", aspects: [...] }` |
+| `claim_description: "arrived with a cracked screen"`, with `expected_object` | `claim_match: { status: "match" \| "mismatch" \| "inconclusive", reason }` |
 
 Set `expected_object` or `condition_aspects` on an `image` step instead of the whole verification and the result comes back per step: `object_matches.<key>` and `condition.steps.<key>`, with the overall `object_match` and `condition` summarizing them.
+
+`claim_match` compares what the person declared with what the photo shows. It arrives a few seconds after `object_match`, and `reason` is one short sentence.
+
+## Location
+
+The result also tells you where the photo was taken.
+
+```json
+{
+  "location": {
+    "lat": -34.5875,
+    "lng": -58.4389,
+    "accuracy_m": 12,
+    "place": "Palermo, Buenos Aires"
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `location` | Where the photo was taken: the phone's position during a live capture, or the GPS position saved in an uploaded file. `accuracy_m` is the margin in meters; `0` means the phone did not report it. Absent when there is no position. |
 
 ## Live capture vs audit
 
 A **verification** is a photo taken live, right now, through the link or an SDK. Its verdict is backed by the device.
 
-An **audit** (`"mode": "audit"`) analyses a photo you already have. No device stood behind it, so there is no `rial`: the verdict lists the checks that tripped, with a confidence where the model gives one, for you to weigh.
+An **audit** (`"mode": "audit"`) analyses a photo you already have. It returns `rial` the same way, but no device stood behind the photo, so it is an analysis, not proof of capture. Each check that tripped comes with a confidence where the model gives one.
 
 ```json
 {
-  "verdict": { "signals": [{ "type": "ai_detected", "confidence": 0.81 }] }
+  "verdict": { "rial": false, "signals": [{ "type": "ai_detected", "confidence": 0.81 }] }
 }
 ```
 

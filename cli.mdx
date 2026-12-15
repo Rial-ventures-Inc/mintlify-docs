@@ -11,7 +11,7 @@ npm i -g @rial/cli
 ## Thirty seconds
 
 ```bash
-rial login                                   # opens the dashboard, stores a token
+rial login                                   # opens the workspace, stores a token
 
 rial create --step "front: Please take a photo of the front of your 2021 Toyota Corolla" \
             --match-location "Av. Córdoba 5635, Buenos Aires" \
@@ -28,7 +28,7 @@ rial get   vfy_01H...                        # the verdict
 
 | Command | Does |
 | --- | --- |
-| `rial login` | Log in through the browser. `--api-key rk_secret_…` for servers. |
+| `rial login` | Log in through the browser. `--device` on a machine without one: it prints a code and a URL to open anywhere. `--api-key rk_secret_…` for servers. |
 | `rial whoami` / `rial logout` | Check or drop the session. |
 | `rial create [...]` | Mint a verification. `--steps-file steps.json` for multi-step forms. |
 | `rial get <id>` | Status and verdict. |

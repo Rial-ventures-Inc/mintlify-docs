@@ -8,8 +8,14 @@
     "light": "#5EDCF0",
     "dark": "#1C1C1A"
   },
+  "background": {
+    "color": {
+      "light": "#FFFDF7",
+      "dark": "#1C1C1A"
+    }
+  },
   "appearance": {
-    "default": "dark",
+    "default": "light",
     "strict": false
   },
   "fonts": {
@@ -113,27 +119,27 @@
         "href": "mailto:developers@rial.io"
       },
       {
-        "label": "Dashboard",
+        "label": "Workspace",
         "href": "https://app.rial.io"
       }
     ],
     "primary": {
       "type": "button",
       "label": "Get an API key",
-      "href": "https://app.rial.io/settings"
+      "href": "https://app.rial.io/account#api"
     }
   },
   "footer": {
     "links": [
       {
-        "header": "RIAL",
+        "header": "Rial",
         "items": [
           {
             "label": "rial.io",
             "href": "https://www.rial.io"
           },
           {
-            "label": "Dashboard",
+            "label": "Workspace",
             "href": "https://app.rial.io"
           },
           {

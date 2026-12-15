@@ -56,7 +56,7 @@ try {
 | `location_required` | 422 | The first photo needs a location. | Capture through the link with location on. |
 | `link_paused` | 409 | The template is paused. | Set its `status` to `active`. |
 | `link_cap_exceeded` | 429 | The template hit its daily or total cap. | Raise the cap or wait. |
-| `insufficient_credits` | 402 | No credits left. | Add credits in the dashboard, Account → Billing. |
+| `insufficient_credits` | 402 | No credits left. | Buy a pack: see [Credits](/credits). Plans are in the workspace, **Settings → Account**, section **Billing**. |
 | `plan_limit_reached` | 402 | Monthly plan quota used up. | Upgrade, or wait for the next period. |
 | `too_many_requests` | 429 | Rate limit. | Wait `Retry-After` seconds. The SDK retries reads on its own. |
 | `storage_unavailable` | 503 | A dependency is down. | Retry in a moment. |
