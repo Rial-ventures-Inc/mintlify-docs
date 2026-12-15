@@ -4,13 +4,10 @@ description: "Check a photo you already have."
 "og:title": "Audits: check a photo you already have | Rial API"
 ---
 
-import { StepAction, StepsCard } from '/snippets/steps-card.jsx';
+import { ApiKeySteps, StepsCard } from '/snippets/steps-card.jsx';
 
 <StepsCard cardId="api">
-1. <StepAction href="https://app.rial.io/account#api" button="Get an API key" />
-2. Sign in to Rial, click **Create key**, then **Copy key**. The key is shown once.
-3. <StepAction copies={"curl https://api.rial.io/v1/audits/sync \\\n  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n  -F image=@photo.jpg"} code={"curl https://api.rial.io/v1/audits/sync \\\n  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n  -F image=@photo.jpg"} button="Copy" />
-4. In a terminal, replace YOUR_API_KEY with your key and photo.jpg with your photo, then run the command.
+  <ApiKeySteps />
 </StepsCard>
 
 A verification certifies a photo taken live, right now, through a link. An **audit** checks a file that already exists: a photo someone emailed you, one sitting in your system, one you downloaded. No link, no camera, no person on the other end.
