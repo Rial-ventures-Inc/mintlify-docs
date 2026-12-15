@@ -13,23 +13,33 @@ export const assistants = [
   { id: 'gemini', label: 'Gemini', mark: 'M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z' },
 ];
 
+export const watchHistory = () => {
+  if (window.__rialHistory) return;
+  window.__rialHistory = true;
+  ['pushState', 'replaceState'].forEach(name => {
+    const original = window.history[name];
+    window.history[name] = (...args) => {
+      const before = window.location.hash;
+      const result = original.apply(window.history, args);
+      if (window.location.hash !== before) window.dispatchEvent(new Event('rial-hash'));
+      return result;
+    };
+  });
+};
+
 export const useAssistant = () => {
   const [selected, setSelected] = React.useState(assistants[0].id);
   React.useEffect(() => {
+    watchHistory();
     const sync = () => {
       const hash = decodeURIComponent(window.location.hash.slice(1));
       if (!hash) setSelected(assistants[0].id);
       else if (assistants.some(a => a.id === hash)) setSelected(hash);
     };
     sync();
-    window.addEventListener('hashchange', sync);
-    window.addEventListener('popstate', sync);
-    window.addEventListener('rial-assistant', sync);
-    return () => {
-      window.removeEventListener('hashchange', sync);
-      window.removeEventListener('popstate', sync);
-      window.removeEventListener('rial-assistant', sync);
-    };
+    const events = ['hashchange', 'popstate', 'rial-hash'];
+    events.forEach(e => window.addEventListener(e, sync));
+    return () => events.forEach(e => window.removeEventListener(e, sync));
   }, []);
   return selected;
 };
@@ -40,17 +50,24 @@ export const McpTabs = () => {
   React.useEffect(() => {
     const reveal = () => {
       const hash = decodeURIComponent(window.location.hash.slice(1));
-      if (assistants.some(a => a.id === hash)) requestAnimationFrame(() => listRef.current && listRef.current.scrollIntoView({ block: 'start' }));
+      if (!assistants.some(a => a.id === hash)) return;
+      requestAnimationFrame(() => {
+        const list = listRef.current;
+        if (!list) return;
+        const box = list.getBoundingClientRect();
+        const margin = parseFloat(getComputedStyle(list).scrollMarginTop) || 0;
+        if (box.top < margin - 4 || box.bottom > window.innerHeight) list.scrollIntoView({ block: 'start' });
+      });
     };
     reveal();
-    window.addEventListener('hashchange', reveal);
-    return () => window.removeEventListener('hashchange', reveal);
+    const events = ['hashchange', 'rial-hash'];
+    events.forEach(e => window.addEventListener(e, reveal));
+    return () => events.forEach(e => window.removeEventListener(e, reveal));
   }, []);
   const choose = (id, push) => {
     const url = `${window.location.pathname}${window.location.search}#${id}`;
     if (push) window.history.pushState(window.history.state, '', url);
     else window.history.replaceState(window.history.state, '', url);
-    window.dispatchEvent(new Event('rial-assistant'));
   };
   const onKeyDown = event => {
     const at = assistants.findIndex(a => a.id === selected);
@@ -129,7 +146,8 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
   href="https://chatgpt.com/plugins/plugin_asdk_app_6acd243d1a8881919d422f70ca252429"
   button="Open ChatGPT"
 >
-1. ChatGPT opens the Rial plugin. Select Install plugin. In a work workspace, an admin may need to turn it on.
+1. ChatGPT opens the Rial plugin. Select Install plugin.\
+   In a work workspace, an admin may need to turn it on.
 2. Select Connect and sign in to Rial.
 3. Type @Rial and ask ChatGPT to check a photo.
 </McpSection>
@@ -140,7 +158,9 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
   href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rial&connectorUrl=https%3A%2F%2Fmcp.rial.io%2Fmcp"
   button="Open Claude"
 >
-1. Claude opens Add custom connector with Rial's name and URL filled in. Click Continue, then Add. On Team and Enterprise plans, only an Owner can add it.
+1. Claude opens Add custom connector with Rial's name and URL filled in.\
+   Click Continue, then Add.\
+   On Team and Enterprise plans, an Owner adds it in Organization settings > Connectors, then members click Connect.
 2. Click Connect and sign in to Rial.
 3. In a chat, turn on Rial under + > Connectors and ask Claude to check a photo.
 </McpSection>
@@ -163,7 +183,8 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
   href="cursor://anysphere.cursor-deeplink/mcp/install?name=rial&config=eyJ1cmwiOiJodHRwczovL21jcC5yaWFsLmlvL21jcCJ9"
   button="Open Cursor"
 >
-1. Cursor asks to install Rial. Accept.
+1. Cursor asks to install Rial.\
+   Accept.
 2. Open Customize, find Rial and sign in to Rial.
 3. Ask Cursor to check a photo with Rial.
 </McpSection>
@@ -171,12 +192,14 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
 <McpSection
   id="gemini"
   label="Gemini"
-  href="https://gemini.google.com/customize/connectors"
+  href="https://gemini.google.com"
   copies="https://mcp.rial.io/mcp"
   code="https://mcp.rial.io/mcp"
   button="Copy URL and open Gemini"
 >
-1. In Gemini, under Custom apps, click Add a custom app, paste the URL and click Next. Only for personal Google accounts, 18 or over, in the US.
+1. In Gemini, click Settings > Connected Apps.\
+   Under Custom apps, click Add a custom app, paste the URL and click Next.\
+   Only for personal Google accounts, 18 or over, in the US, in English, with History on.
 2. Follow the steps on screen and sign in to Rial.
 3. Type @, select Rial and ask Gemini to check a photo.
 </McpSection>

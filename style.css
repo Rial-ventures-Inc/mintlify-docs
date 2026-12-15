@@ -514,3 +514,47 @@ html.dark .rial-mcp-tab:hover {
     scroll-margin-top: 212px;
   }
 }
+
+/* Instructions card: steps across the whole card with a reading-length line and
+   room between them; the action sits below, after a rule. Same at every width. */
+.rial-mcp-section {
+  gap: 0;
+}
+
+@media (min-width: 768px) {
+  .rial-mcp-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rial-mcp-section .rial-mcp-steps {
+  max-width: 64ch;
+  line-height: 1.6;
+}
+
+.rial-mcp-section .rial-mcp-steps ol {
+  gap: 24px;
+}
+
+.rial-mcp-section .rial-mcp-steps ol > li {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.rial-mcp-section .rial-mcp-steps ol > li::before {
+  transform: translateY(1px);
+}
+
+.rial-mcp-section .rial-mcp-action {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid #ddd8d1;
+}
+
+.rial-mcp-section .rial-mcp-copy {
+  max-width: 64ch;
+}
+
+html.dark .rial-mcp-section .rial-mcp-action {
+  border-top-color: #ddd8d1;
+}
