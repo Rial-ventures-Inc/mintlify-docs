@@ -126,7 +126,7 @@
     "primary": {
       "type": "button",
       "label": "Get an API key",
-      "href": "https://app.rial.io/settings"
+      "href": "https://app.rial.io/account#api"
     }
   },
   "footer": {

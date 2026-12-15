@@ -26,11 +26,11 @@ export const McpSection = ({ id, label, mark, steps, href, copies, code, button 
   const web = href && href.startsWith('https:');
   const arrow = <span className="rial-mcp-arrow" aria-hidden="true">→</span>;
   return (
-    <section id={id} className="rial-mcp-section" aria-labelledby={`${id}-title`}>
-      <p id={`${id}-title`} className="rial-mcp-title">
+    <section className="rial-mcp-section" aria-labelledby={id}>
+      <h2 id={id} className="rial-mcp-title">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={mark} /></svg>
         {label}
-      </p>
+      </h2>
       <ol className="rial-mcp-steps">
         {steps.map((step, index) => (
           <li key={step}><span className="rial-mcp-number" aria-hidden="true">{index + 1}</span><span>{step}</span></li>
@@ -104,7 +104,7 @@ export const McpSection = ({ id, label, mark, steps, href, copies, code, button 
   href="https://gemini.google.com/customize/connectors"
   copies="https://mcp.rial.io/mcp"
   code="https://mcp.rial.io/mcp"
-  button="Open Gemini"
+  button="Copy URL and open Gemini"
 />
 
 {/* When the recordings exist, each goes in one line under its section: <video controls src="/videos/mcp-chatgpt.mp4" /> and the same for Gemini. */}
@@ -142,7 +142,9 @@ The server forwards the key to the API on every call and never stores it.
 | CSV import | `preview_csv_import`, `start_csv_import`, `get_import_job` |
 | Credits and usage | `get_usage`, `get_credit_balance`, `buy_credits`, `setup_credit_payment_method` |
 
-`audit_image` checks a photo you already have and uses one credit. `get_fraud_report` shows the result, Rial or Not Rial, and each check. `audit_document` checks an invoice against the tax authority or the business registry: Argentina first, with Uruguay and US business checks in testing. Invoice checks are in early access and work only in workspaces where they are turned on. In ChatGPT you can attach the photo or the invoice; in the other assistants, paste a public link to it.
+The ChatGPT plugin has 25 of these tools: it does not have `buy_credits` or `setup_credit_payment_method`.
+
+`audit_image` checks a photo you already have and uses one credit. `get_fraud_report` shows the result, Rial or Not Rial, and each check. `audit_document` checks an invoice against the tax authority. It works for Argentina. Uruguay and US business checks are in testing. Invoice checks are in early access and work only in workspaces where they are turned on. In ChatGPT you can attach the photo or the invoice; in the other assistants, paste a public link to it.
 
 Not available through MCP: deleting templates, managing API keys or members. Do those in the workspace.
 

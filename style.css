@@ -148,8 +148,12 @@ th {
   color: var(--rial-carbon);
   background: var(--rial-porcelain);
   box-shadow: 0 24px 100px #1c1c1a1a;
-  /* An anchor (#chatgpt) lands with the section below the sticky header. */
-  scroll-margin-top: 140px;
+}
+
+/* Each assistant's name is its heading and its anchor (#chatgpt): it lands with the
+   whole section (40px of padding above the name) below the sticky header. */
+.rial-mcp-section h2.rial-mcp-title {
+  scroll-margin-top: 180px;
 }
 
 @media (min-width: 768px) {
@@ -159,7 +163,7 @@ th {
     align-items: start;
   }
 
-  .rial-mcp-section .rial-mcp-title {
+  .rial-mcp-section h2.rial-mcp-title {
     grid-column: 1 / -1;
   }
 }
@@ -170,7 +174,7 @@ th {
   }
 }
 
-.rial-mcp-section .rial-mcp-title {
+.rial-mcp-section h2.rial-mcp-title {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -178,6 +182,8 @@ th {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   font-size: 20px;
   line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--rial-carbon);
 }
@@ -360,4 +366,10 @@ html:not(.dark) .nav-tabs-item {
 
 .dark #navbar a[href^="https://app.rial.io"][class*="pl-3"] .text-white {
   color: var(--rial-carbon);
+}
+
+/* Mintlify fades the top of the side menu with a flat strip of the page colour, which
+   shows over the paper texture. The menu scrolls under the header without it. */
+#sidebar div.sticky.top-0.h-8.pointer-events-none {
+  display: none;
 }

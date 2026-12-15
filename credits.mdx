@@ -4,7 +4,7 @@ description: "Let your agent buy photo credits on its own, under a monthly cap."
 "og:title": "Credits: let your agent buy photo credits | Rial"
 ---
 
-The Free plan includes 3 photos. Every photo past your plan's included ones costs your price per photo, **US\$0.20** unless your plan sets another, from your credit balance. An agent can top that balance up by itself, with a card a person saved once and a monthly cap that person agreed to. Through the API every feature (condition, expected object) works on any plan; credits only pay for the photos.
+The Free plan includes 3 photos a month. Every photo past your plan's included ones costs **US\$0.20** from your credit balance. An agent can top that balance up by itself, with a card a person saved once and a monthly cap that person agreed to. Through the API every feature (condition, expected object) works on any plan; credits only pay for the photos.
 
 ## Save a card, once
 
@@ -58,4 +58,4 @@ If Stripe doesn't answer, you get `503 payment_status_unknown` with the `idempot
 
 ## From an AI agent
 
-The [Rial MCP server](/mcp-server) exposes the same flow as tools: `get_credit_balance`, `buy_credits` and `setup_credit_payment_method`. `buy_credits` is marked as spending, so clients like ChatGPT ask before charging.
+The [Rial MCP server](/mcp-server) exposes the same flow as tools: `get_credit_balance`, `buy_credits` and `setup_credit_payment_method`. The ChatGPT plugin has only `get_credit_balance`: buy credits from another assistant or in the workspace.

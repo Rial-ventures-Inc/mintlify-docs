@@ -22,9 +22,9 @@ pending → partially_captured → completed | expired | failed
 
 | Field | Meaning |
 | --- | --- |
-| `rial` | `true` when no check tripped and every check ran. **Branch on this.** |
+| `rial` | `true` when no check tripped and every check ran. A photo that does not match the `context` you sent also makes it `false`, with `signals` empty. **Branch on this.** |
 | `signals` | The checks that tripped: `screen_detected`, `ai_detected`, `found_online`. Empty when `rial` is `true`. |
-| `unavailable` | Checks that could not run: `screen`, `ai`, `reverse`, `context`, `depth`. Present only when a check did not run. `rial` is then `false`: the photo was not fully checked, which is not a finding. |
+| `unavailable` | Checks that could not run: `screen`, `ai`, `reverse`, `context`. Present only when a check did not run. `rial` is then `false`: the photo was not fully checked, which is not a finding. |
 
 ## Which checks run
 
@@ -53,9 +53,9 @@ Set `expected_object` or `condition_aspects` on an `image` step instead of the w
 
 `claim_match` compares what the person declared with what the photo shows. It arrives a few seconds after `object_match`, and `reason` is one short sentence.
 
-## Location and text
+## Location
 
-A live capture also tells you where the photo was taken and what text Rial read in it.
+The result also tells you where the photo was taken.
 
 ```json
 {
@@ -64,15 +64,13 @@ A live capture also tells you where the photo was taken and what text Rial read 
     "lng": -58.4389,
     "accuracy_m": 12,
     "place": "Palermo, Buenos Aires"
-  },
-  "ocr_primary": "8AJFB3FS4M2051234"
+  }
 }
 ```
 
 | Field | Meaning |
 | --- | --- |
-| `location` | Where the device was when it took the photo. `accuracy_m` is the margin in meters. Absent for uploaded files and when the device gave no position. |
-| `ocr_primary` | The main text read in the photo, such as a serial number, a plate or a meter reading. Absent when there is none. |
+| `location` | Where the photo was taken: the phone's position during a live capture, or the GPS position saved in an uploaded file. `accuracy_m` is the margin in meters; `0` means the phone did not report it. Absent when there is no position. |
 
 ## Live capture vs audit
 

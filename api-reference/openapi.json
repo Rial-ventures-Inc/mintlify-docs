@@ -5,8 +5,8 @@
     "version": "0.1.0",
     "description": "Prove a photo is real. Base URL: https://api.rial.io",
     "contact": {
-      "name": "rial-platform team",
-      "url": "https://github.com/Rial-ventures-Inc/rial-platform"
+      "name": "Rial",
+      "email": "developers@rial.io"
     },
     "license": {
       "name": "UNLICENSED — proprietary, internal use only"
@@ -152,7 +152,7 @@
                       ]
                     },
                     "minItems": 1,
-                    "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`, `depth`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
+                    "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
                   }
                 },
                 "required": [
@@ -262,7 +262,7 @@
                       ]
                     },
                     "minItems": 1,
-                    "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`, `depth`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
+                    "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
                   }
                 },
                 "required": [
@@ -761,19 +761,11 @@
                             "type": "number",
                             "minimum": 0,
                             "maximum": 1
-                          },
-                          "provider": {
-                            "type": "string",
-                            "enum": [
-                              "aiornot",
-                              "sightengine"
-                            ]
                           }
                         },
                         "required": [
                           "detected",
-                          "ai_generated",
-                          "provider"
+                          "ai_generated"
                         ],
                         "description": "The AI check of a short clip (under 5 s), read whole by the tenant's AI provider: `detected` is the provider's verdict on the clip, `ai_generated` its probability that the clip is AI-generated. A video step's AI verdict is this, never its poster's `ai_detection`; a clip of 5 s or more has no AI reading here."
                       },
@@ -1253,7 +1245,7 @@
                   ]
                 },
                 "minItems": 1,
-                "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`, `depth`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
+                "description": "Checks that could not be completed because the detector never answered after every retry: `screen` (photo of a screen), `ai` (AI-generated), `reverse` (already online), `context`. Present only when non-empty; `rial` is then false — the photo was not fully checked, which is not the same as a finding."
               }
             },
             "required": [
@@ -1750,19 +1742,11 @@
                             "type": "number",
                             "minimum": 0,
                             "maximum": 1
-                          },
-                          "provider": {
-                            "type": "string",
-                            "enum": [
-                              "aiornot",
-                              "sightengine"
-                            ]
                           }
                         },
                         "required": [
                           "detected",
-                          "ai_generated",
-                          "provider"
+                          "ai_generated"
                         ],
                         "description": "The AI check of a short clip (under 5 s), read whole by the tenant's AI provider: `detected` is the provider's verdict on the clip, `ai_generated` its probability that the clip is AI-generated. A video step's AI verdict is this, never its poster's `ai_detection`; a clip of 5 s or more has no AI reading here."
                       },
@@ -3502,7 +3486,7 @@
                   "context_mismatch",
                   "reverse_search_match"
                 ],
-                "description": "Which signal drove a non-`verified` label, in priority order (screen > AI > context > reverse search > depth) when more than one tripped. Absent on `verified` verdicts."
+                "description": "Which signal drove a non-`verified` label, in priority order (screen > AI > context > reverse search) when more than one tripped. Absent on `verified` verdicts."
               },
               "signals": {
                 "type": "array",
@@ -9097,7 +9081,7 @@
                 },
                 "example": {
                   "verification_id": "vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
-                  "capture_url": "https://staging.verify.rial.io/v/vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
+                  "capture_url": "https://verify.rial.io/v/vfy_01HXYZABCDEFGHJKMNPQRSTVWX",
                   "simulation": true
                 }
               }
