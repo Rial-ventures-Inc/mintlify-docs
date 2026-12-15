@@ -9,7 +9,7 @@
       "email": "developers@rial.io"
     },
     "license": {
-      "name": "UNLICENSED — proprietary, internal use only"
+      "name": "UNLICENSED — proprietary"
     }
   },
   "servers": [
@@ -46,7 +46,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "rk_secret_<key>",
-        "description": "Secret API key, created in the dashboard under Settings → API. Send it as `Authorization: Bearer rk_secret_…` from your server only. Publishable keys (`pk_live_…`) are for the native SDKs and reach the capture endpoints alone. An unknown key returns 401."
+        "description": "Secret API key, created in the workspace under Settings → Account, section API. Send it as `Authorization: Bearer rk_secret_…` from your server only. Publishable keys (`pk_live_…`) are for the native SDKs and reach the capture endpoints alone. An unknown key returns 401."
       }
     },
     "schemas": {
@@ -880,7 +880,7 @@
                     "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
                   }
                 },
-                "description": "One entry per check that ran on the clip; a missing entry was not evaluated, never clean. `ai` is the whole-clip reading on analyses since 2026-10 (`provider` present) and the per-frame persistence on older ones."
+                "description": "One entry per check that ran on the clip; a missing entry was not evaluated, never clean. `ai` is the whole-clip reading on analyses since 2026-10 and the per-frame persistence on older ones."
               },
               "analyzed_at": {
                 "type": "string",
@@ -895,9 +895,6 @@
               "analyzed_at"
             ],
             "description": "Analysis of a video-step clip, sampled at one frame per second and run through the same checks a photo gets. Written asynchronously after capture — poll or use webhooks; absent until the worker has run."
-          },
-          "ocr_primary": {
-            "type": "string"
           },
           "similar_photo": {
             "type": "object",
@@ -1861,7 +1858,7 @@
                     "description": "How one check behaved across the sampled frames. `detected` is true when it tripped on at least half of `frames_evaluated` or on three consecutive frames; isolated trips are listed in `flagged_at_ms` without deciding."
                   }
                 },
-                "description": "One entry per check that ran on the clip; a missing entry was not evaluated, never clean. `ai` is the whole-clip reading on analyses since 2026-10 (`provider` present) and the per-frame persistence on older ones."
+                "description": "One entry per check that ran on the clip; a missing entry was not evaluated, never clean. `ai` is the whole-clip reading on analyses since 2026-10 and the per-frame persistence on older ones."
               },
               "analyzed_at": {
                 "type": "string",
@@ -1876,9 +1873,6 @@
               "analyzed_at"
             ],
             "description": "Analysis of a video-step clip, sampled at one frame per second and run through the same checks a photo gets. Written asynchronously after capture — poll or use webhooks; absent until the worker has run."
-          },
-          "ocr_primary": {
-            "type": "string"
           },
           "similar_photo": {
             "type": "object",

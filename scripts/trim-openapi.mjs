@@ -64,17 +64,25 @@ const tidy = (node) => {
     delete node.properties.provider;
     if (Array.isArray(node.required)) node.required = node.required.filter((n) => n !== 'provider');
   }
+  // ocr_primary is filled for one workspace only.
+  if (node.properties?.ocr_primary) {
+    delete node.properties.ocr_primary;
+    if (Array.isArray(node.required)) node.required = node.required.filter((n) => n !== 'ocr_primary');
+  }
   for (const [k, v] of Object.entries(node)) {
     if (typeof v === 'string') {
       node[k] = v
         .replace(/https:\/\/staging\.(verify|api|app)\.rial\.io/g, 'https://$1.rial.io')
         .replace(/,\s*`depth`/g, '')
-        .replace(/\s*>\s*depth\b/g, '');
+        .replace(/\s*>\s*depth\b/g, '')
+        .replace(/\s*\(`provider` present\)/g, '')
+        .replace(/,?\s*internal use only/g, '')
+        .replace('in the dashboard under Settings → API', 'in the workspace under Settings → Account, section API');
     } else tidy(v);
   }
 };
 tidy(spec);
 if (spec.info?.contact?.url?.includes('github.com')) spec.info.contact = { name: 'Rial', email: 'developers@rial.io' };
-const left = JSON.stringify(spec).match(/aiornot|sightengine|staging\.|github\.com|`depth`/gi);
+const left = JSON.stringify(spec).match(/aiornot|sightengine|staging\.|github\.com|`depth`|ocr_primary|`provider` present|internal use only|Settings → API/gi);
 if (left) throw new Error(`trim-openapi: still in the spec: ${[...new Set(left)].join(', ')}`);
 writeFileSync(dst, JSON.stringify(spec, null, 2) + '\n');

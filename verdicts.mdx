@@ -22,7 +22,7 @@ pending → partially_captured → completed | expired | failed
 
 | Field | Meaning |
 | --- | --- |
-| `rial` | `true` when no check tripped and every check ran. A photo that does not match the `context` you sent also makes it `false`, with `signals` empty. **Branch on this.** |
+| `rial` | `true` when no check tripped and every check ran. **Branch on this.** |
 | `signals` | The checks that tripped: `screen_detected`, `ai_detected`, `found_online`. Empty when `rial` is `true`. |
 | `unavailable` | Checks that could not run: `screen`, `ai`, `reverse`, `context`. Present only when a check did not run. `rial` is then `false`: the photo was not fully checked, which is not a finding. |
 
@@ -34,7 +34,7 @@ Rial picks them from what you send. On an audit you can narrow them with `checks
 | --- | --- | --- |
 | Always, on every photo | Is this a photo of a screen? Does it look AI-generated? | `screen_detected`, `ai_detected` |
 | On an audit | Is this image already online? | `found_online` |
-| When you describe the photo (`expected_object`, `context`) | Does it show that? | `object_match`, `context_match` |
+| When you describe the photo (`expected_object`) | Does it show that? | `object_match` |
 | When you send `condition_aspects` | In what condition? | `condition` |
 | When you send `expected_location` | Was it taken there? | `location_match` |
 
