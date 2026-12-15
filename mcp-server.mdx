@@ -2,6 +2,7 @@
 title: "MCP"
 description: "Use Rial from ChatGPT, Claude, Gemini, Cursor or Claude Code."
 "og:title": "Rial MCP server: photo verification for AI agents"
+mode: "wide"
 ---
 
 export const McpSection = ({ id, label, mark, steps, href, copies, code, button }) => {
@@ -46,9 +47,9 @@ export const McpSection = ({ id, label, mark, steps, href, copies, code, button 
               event.preventDefault();
               window.location.href = href;
             }
-          }}>{button}{arrow}</a>
+          }}><span className="rial-mcp-label">{button}</span>{arrow}</a>
         ) : (
-          <button type="button" className="rial-mcp-button" onClick={doCopy}>{button}{arrow}</button>
+          <button type="button" className="rial-mcp-button" onClick={doCopy}><span className="rial-mcp-label">{button}</span>{arrow}</button>
         )}
         <span className="sr-only" role="status">{copy === 'copied' ? 'Copied' : copy === 'failed' ? 'Copy failed. The text is selected.' : ''}</span>
       </div>
@@ -143,10 +144,10 @@ The server forwards the key to the API on every call and never stores it.
 
 `audit_image` checks a photo you already have and uses one credit. `get_fraud_report` shows the result, Rial or Not Rial, and each check. `audit_document` checks an invoice against the tax authority or the business registry: Argentina first, with Uruguay and US business checks in testing. Invoice checks are in early access and work only in workspaces where they are turned on. In ChatGPT you can attach the photo or the invoice; in the other assistants, paste a public link to it.
 
-Not available through MCP: deleting templates, managing API keys or members. Do those in the dashboard.
+Not available through MCP: deleting templates, managing API keys or members. Do those in the workspace.
 
 ## Try it
 
 > Create a template called "Car intake" that asks for the front of a 2021 Toyota Corolla and its license plate, then give me the link.
 
-The assistant calls `create_template` and gives you the link to send. Results come back through `check_verification` or in the [dashboard](https://app.rial.io).
+The assistant calls `create_template` and gives you the link to send. Results come back through `check_verification` or in the [workspace](https://app.rial.io).

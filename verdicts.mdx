@@ -22,8 +22,9 @@ pending → partially_captured → completed | expired | failed
 
 | Field | Meaning |
 | --- | --- |
-| `rial` | `true` when no check tripped. **Branch on this.** |
+| `rial` | `true` when no check tripped and every check ran. **Branch on this.** |
 | `signals` | The checks that tripped: `screen_detected`, `ai_detected`, `found_online`. Empty when `rial` is `true`. |
+| `unavailable` | Checks that could not run: `screen`, `ai`, `reverse`, `context`, `depth`. Present only when a check did not run. `rial` is then `false`: the photo was not fully checked, which is not a finding. |
 
 ## Which checks run
 
@@ -77,11 +78,11 @@ A live capture also tells you where the photo was taken and what text Rial read 
 
 A **verification** is a photo taken live, right now, through the link or an SDK. Its verdict is backed by the device.
 
-An **audit** (`"mode": "audit"`) analyses a photo you already have. No device stood behind it, so there is no `rial`: the verdict lists the checks that tripped, with a confidence where the model gives one, for you to weigh.
+An **audit** (`"mode": "audit"`) analyses a photo you already have. It returns `rial` the same way, but no device stood behind the photo, so it is an analysis, not proof of capture. Each check that tripped comes with a confidence where the model gives one.
 
 ```json
 {
-  "verdict": { "signals": [{ "type": "ai_detected", "confidence": 0.81 }] }
+  "verdict": { "rial": false, "signals": [{ "type": "ai_detected", "confidence": 0.81 }] }
 }
 ```
 

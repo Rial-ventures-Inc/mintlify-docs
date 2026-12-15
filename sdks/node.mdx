@@ -18,7 +18,7 @@ import { createRial } from '@rial/sdk';
 const rial = createRial({ apiKey: process.env.RIAL_API_KEY });
 ```
 
-The key is your secret key from the dashboard (Settings → API). Keep it on the server.
+The key is your secret key from the workspace (Settings → API). Keep it on the server.
 
 ## Your first verdict
 
@@ -206,7 +206,7 @@ await rial.databases.rename(database.id, 'Insured fleet 2026');
 
 ## Audits: a photo you already have
 
-No link and no camera: you have the file, Rial analyses it. With no device behind the photo there is no `rial` flag; you get the checks that tripped.
+No link and no camera: you have the file, Rial analyses it. You get `rial` and the checks that tripped, as an analysis: no device stood behind the photo.
 
 ```ts
 import { readFile } from 'node:fs/promises';

@@ -256,21 +256,42 @@ th {
 .rial-mcp-section .rial-mcp-button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 16px;
+  gap: 0;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: normal;
   text-transform: uppercase;
   text-decoration: none;
+  background: none;
+  cursor: pointer;
+}
+
+.rial-mcp-label,
+.rial-mcp-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  border-radius: 999px;
   color: var(--rial-porcelain);
   background: var(--rial-carbon);
-  cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 }
 
-.rial-mcp-section .rial-mcp-button:hover {
+.rial-mcp-label {
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+.rial-mcp-arrow {
+  width: 37px;
+  font-size: 16px;
+}
+
+.rial-mcp-section .rial-mcp-button:hover .rial-mcp-label,
+.rial-mcp-section .rial-mcp-button:hover .rial-mcp-arrow {
   color: var(--rial-carbon);
   background: var(--rial-aqua);
 }
@@ -278,14 +299,65 @@ th {
 .rial-mcp-section .rial-mcp-button:focus-visible {
   outline: 2px solid var(--rial-carbon);
   outline-offset: 2px;
+  border-radius: 999px;
 }
 
-.rial-mcp-arrow {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 22px;
-  border-radius: 999px;
+/* Light is the default, as on www.rial.io: paper ground with the site's paper texture, black text,
+   #575755 for secondary text, carbon pills with porcelain text. Values read from www.rial.io's
+   computed styles. Dark keeps the carbon ground. */
+html:not(.dark) body,
+html:not(.dark) #navbar-transition {
+  background-color: var(--rial-porcelain) !important;
+  background-image: url('/images/paper-texture.webp') !important;
+  background-repeat: repeat !important;
+  background-size: 1920px 1080px !important;
+}
+
+html:not(.dark) #content,
+html:not(.dark) .prose,
+html:not(.dark) .prose p,
+html:not(.dark) .prose li,
+html:not(.dark) .prose td {
+  color: #000;
+}
+
+html:not(.dark) h1#page-title,
+html:not(.dark) .prose h2,
+html:not(.dark) .prose h3,
+html:not(.dark) .prose strong,
+html:not(.dark) th {
   color: var(--rial-carbon);
+}
+
+/* The line under the page title, as the site's lead text. */
+html:not(.dark) #header p,
+html:not(.dark) header > p,
+html:not(.dark) .navbar-link a,
+html:not(.dark) .nav-tabs-item {
+  color: #575755;
+}
+
+/* The header's one call to action: the site's solid pill (14px uppercase, padding 4px 12px). */
+#navbar a[href^="https://app.rial.io"][class*="pl-3"] {
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+#navbar a[href^="https://app.rial.io"][class*="pl-3"] > span:first-child {
+  border-radius: 999px;
+  background: var(--rial-carbon);
+}
+
+#navbar a[href^="https://app.rial.io"][class*="pl-3"] svg {
+  display: none;
+}
+
+.dark #navbar a[href^="https://app.rial.io"][class*="pl-3"] > span:first-child {
   background: var(--rial-porcelain);
+}
+
+.dark #navbar a[href^="https://app.rial.io"][class*="pl-3"] .text-white {
+  color: var(--rial-carbon);
 }
