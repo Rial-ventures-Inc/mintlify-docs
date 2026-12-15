@@ -135,11 +135,13 @@ th {
   border: 0;
 }
 
+/* The pill is 26px; the padding makes the tap area 44px without moving anything. */
 .rial-mcp-section .rial-mcp-button {
   display: inline-flex;
   align-items: center;
   gap: 0;
-  padding: 0;
+  margin: -9px 0;
+  padding: 9px 0;
   border: 0;
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
@@ -190,9 +192,10 @@ th {
   background: var(--rial-carbon);
 }
 
+/* The ring hugs the pill, inside the larger tap area. */
 .rial-mcp-section .rial-mcp-button:focus-visible {
   outline: 2px solid var(--rial-carbon);
-  outline-offset: 2px;
+  outline-offset: -5px;
   border-radius: 999px;
 }
 
@@ -330,11 +333,9 @@ html.dark .rial-mcp-tab:hover {
   }
 }
 
-/* /mcp-server cards. Paper in both themes, as on the site. Each step is a row: its
-   text on the left (45%) and, for step 1 only, its action on the right (55%), with a
-   thin rule between the columns. The action is written inside step 1, so it follows
-   step 1 in reading and keyboard order. Below 768px the action sits under step 1's
-   text, above step 2. */
+/* Assistant and API cards. Paper in both themes, as on the site. One column: each
+   step is its number and its text. Step 1 is the action (a button, or a code box with
+   its button). */
 .rial-mcp-section {
   position: relative;
   margin: 0 0 24px;
@@ -376,12 +377,10 @@ html.dark .rial-mcp-tab:hover {
 }
 
 .rial-mcp-section .rial-mcp-steps ol > li {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
+  position: relative;
+  min-height: 28px;
   margin: 0;
-  padding: 0 0 24px;
+  padding: 0 0 24px 44px;
   font-size: 16px;
   line-height: 1.6;
   color: var(--rial-carbon);
@@ -390,8 +389,12 @@ html.dark .rial-mcp-tab:hover {
 
 .rial-mcp-section .rial-mcp-steps ol > li::before {
   content: counter(rial-step);
-  display: inline-grid;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 28px;
   height: 28px;
   border: 1px solid currentColor;
@@ -400,12 +403,40 @@ html.dark .rial-mcp-tab:hover {
   line-height: 1;
 }
 
+/* A step that starts with a code box: the number lines up with the box. */
+.rial-mcp-section .rial-mcp-steps ol > li:has(> .rial-mcp-action > .rial-mcp-copy:first-child)::before {
+  top: 6px;
+}
+
+/* Bold names and links keep the light look: the card is paper in both themes. */
+.rial-mcp-section .rial-mcp-steps strong {
+  color: var(--rial-carbon);
+}
+
+.rial-mcp-section .rial-mcp-steps a.link:not(.rial-mcp-button) {
+  position: relative;
+  color: var(--rial-carbon);
+  border-bottom: 1px solid var(--rial-carbon);
+}
+
+/* A taller tap area for links on a phone, without moving the text. */
+.rial-mcp-section .rial-mcp-steps a.link:not(.rial-mcp-button)::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+
+.rial-mcp-section .rial-mcp-steps a.link:not(.rial-mcp-button):focus-visible {
+  outline: 2px solid var(--rial-carbon);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .rial-mcp-section .rial-mcp-steps ol > li > p {
   margin: 0;
 }
 
 .rial-mcp-section .rial-mcp-action {
-  grid-column: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -454,42 +485,14 @@ html.dark .rial-mcp-section .rial-mcp-note {
   user-select: all;
 }
 
+.rial-mcp-section .rial-mcp-copy code:focus-visible {
+  outline: 2px solid var(--rial-carbon);
+  outline-offset: 2px;
+}
+
 @media (min-width: 768px) {
   .rial-mcp-section {
-    padding: 32px 0 8px;
-    background-image: linear-gradient(#ddd8d1, #ddd8d1);
-    background-repeat: no-repeat;
-    background-size: 1px 100%;
-    background-position: 45% 0;
-  }
-
-  /* Steps 2 and 3 fill the left column; step 1 spans the card so its action can
-     sit in the right column (text ends 32px before the rule, the action starts 32px
-     after it). */
-  .rial-mcp-section .rial-mcp-steps ol > li {
-    box-sizing: border-box;
-    width: 45%;
-    padding: 0 32px 24px;
-  }
-
-  .rial-mcp-section .rial-mcp-steps ol > li:has(> .rial-mcp-action) {
-    grid-template-columns: 28px calc(45% - 93.6px) minmax(0, 1fr);
-    width: 100%;
-    padding-right: 0;
-  }
-
-  .rial-mcp-section .rial-mcp-action {
-    grid-column: 3;
-    grid-row: 1;
-    padding: 0 32px 0 48px;
-  }
-
-  /* The action never sets its step's height, so every step is 24px from the next.
-     It still starts at the top of its step and runs down beside the next steps. The
-     last step and a step followed by another action keep their height, so the card
-     grows and two actions never overlap. */
-  .rial-mcp-section .rial-mcp-steps ol > li:has(> .rial-mcp-action):not(:last-child):not(:has(+ li > .rial-mcp-action)) > .rial-mcp-action {
-    height: 0;
+    padding: 32px 32px 8px;
   }
 }
 
