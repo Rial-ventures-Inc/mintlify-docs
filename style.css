@@ -124,11 +124,12 @@ th {
   border-color: var(--rial-aqua);
 }
 
-/* MCP panels: the same panel as the MCP how-to on rial.io (paper, thin border, numbered steps, one pill button).
+/* MCP sections: the steps panel of rial.io (paper, thin border, title on top, three numbered
+   steps on the left, the action on the right; on a phone the action goes under the steps).
    Paper in both themes, as on the site. */
 .rial-back {
   display: inline-block;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
   font-family: var(--rial-mono);
   font-size: 12px;
   letter-spacing: 0.12em;
@@ -137,51 +138,63 @@ th {
   border: 0;
 }
 
-.rial-mcp-grid {
+.rial-mcp-section {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
-  margin: 1.5rem 0;
-}
-
-.rial-mcp-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  padding: 28px;
+  gap: 28px;
+  margin: 0 0 24px;
+  padding: 40px;
   border: 1px solid #ddd8d1;
   border-radius: 8px;
   color: var(--rial-carbon);
   background: var(--rial-porcelain);
   box-shadow: 0 24px 100px #1c1c1a1a;
+  /* An anchor (#chatgpt) lands with the section below the sticky header. */
+  scroll-margin-top: 140px;
 }
 
-.rial-mcp-panel .rial-mcp-title {
+@media (min-width: 768px) {
+  .rial-mcp-section {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  .rial-mcp-section .rial-mcp-title {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .rial-mcp-section {
+    padding: 32px 24px 28px;
+  }
+}
+
+.rial-mcp-section .rial-mcp-title {
   display: flex;
   align-items: center;
   gap: 10px;
   margin: 0;
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.2;
   text-transform: uppercase;
   color: var(--rial-carbon);
 }
 
-.rial-mcp-panel .rial-mcp-steps {
+.rial-mcp-section .rial-mcp-steps {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.35;
   color: var(--rial-carbon);
 }
 
-.rial-mcp-panel .rial-mcp-steps li {
+.rial-mcp-section .rial-mcp-steps li {
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -189,7 +202,7 @@ th {
   padding: 0;
 }
 
-.rial-mcp-panel .rial-mcp-steps li::before {
+.rial-mcp-section .rial-mcp-steps li::before {
   content: none;
 }
 
@@ -206,34 +219,45 @@ th {
   transform: translateY(-1px);
 }
 
-.rial-mcp-panel .rial-mcp-copy {
+.rial-mcp-action {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.rial-mcp-section .rial-mcp-copy {
+  display: flex;
+  align-items: flex-start;
   gap: 8px;
   align-self: stretch;
   margin: 0;
   padding: 10px 12px;
   border: 1px solid #ddd8d1;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--rial-carbon);
 }
 
-.rial-mcp-panel .rial-mcp-copy code {
+.rial-mcp-section .rial-mcp-copy code {
+  flex: 1;
+  min-width: 0;
   padding: 0;
   border: 0;
   background: none;
   color: var(--rial-carbon);
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: all;
 }
 
-.rial-mcp-panel .rial-mcp-button {
+.rial-mcp-section .rial-mcp-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: auto;
-  padding: 6px 6px 6px 14px;
+  padding: 6px 6px 6px 16px;
   border: 0;
   border-radius: 999px;
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -246,9 +270,14 @@ th {
   transition: background-color 0.15s, color 0.15s;
 }
 
-.rial-mcp-panel .rial-mcp-button:hover {
+.rial-mcp-section .rial-mcp-button:hover {
   color: var(--rial-carbon);
   background: var(--rial-aqua);
+}
+
+.rial-mcp-section .rial-mcp-button:focus-visible {
+  outline: 2px solid var(--rial-carbon);
+  outline-offset: 2px;
 }
 
 .rial-mcp-arrow {
