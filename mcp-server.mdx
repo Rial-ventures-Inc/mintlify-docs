@@ -117,7 +117,7 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
       <div className="rial-mcp-steps">{children}</div>
       <div className="rial-mcp-action">
         {code ? (
-          <p className="rial-mcp-copy"><code ref={codeRef}>{code}</code>{copy === 'copied' ? <span aria-hidden="true">✓</span> : null}</p>
+          <p className="rial-mcp-copy"><code ref={codeRef}>{code}</code><button type="button" className="rial-mcp-copy-button" aria-label="Copy" onClick={doCopy}>{copy === 'copied' ? <span aria-hidden="true">✓</span> : <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>}</button></p>
         ) : null}
         {href ? (
           <a className="rial-mcp-button" href={href} target={web ? '_blank' : '_self'} rel={web ? 'noopener noreferrer' : undefined} onClick={event => {

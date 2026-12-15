@@ -515,20 +515,21 @@ html.dark .rial-mcp-tab:hover {
   }
 }
 
-/* Instructions card: steps across the whole card with a reading-length line and
-   room between them; the action sits below, after a rule. Same at every width. */
+/* Connect card, the same template as the Workspace API card: the numbered steps on
+   the left, what the person clicks or copies on the right, a thin rule between them.
+   One column below 768px: steps first, then the action. */
 .rial-mcp-section {
   gap: 0;
+  padding: 0;
 }
 
-@media (min-width: 768px) {
-  .rial-mcp-section {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.rial-mcp-section .rial-mcp-steps,
+.rial-mcp-section .rial-mcp-action {
+  min-width: 0;
+  padding: 20px;
 }
 
 .rial-mcp-section .rial-mcp-steps {
-  max-width: 64ch;
   line-height: 1.6;
 }
 
@@ -542,19 +543,76 @@ html.dark .rial-mcp-tab:hover {
 }
 
 .rial-mcp-section .rial-mcp-steps ol > li::before {
-  transform: translateY(1px);
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  transform: none;
+}
+
+.rial-mcp-section .rial-mcp-steps ol > li > p {
+  padding-top: 1px;
 }
 
 .rial-mcp-section .rial-mcp-action {
-  margin-top: 32px;
-  padding-top: 32px;
+  justify-content: flex-start;
   border-top: 1px solid #ddd8d1;
 }
 
-.rial-mcp-section .rial-mcp-copy {
-  max-width: 64ch;
+@media (min-width: 768px) {
+  .rial-mcp-section {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    align-items: stretch;
+  }
+
+  .rial-mcp-section .rial-mcp-steps,
+  .rial-mcp-section .rial-mcp-action {
+    padding: 32px;
+  }
+
+  .rial-mcp-section .rial-mcp-action {
+    border-top: 0;
+    border-left: 1px solid #ddd8d1;
+  }
 }
 
-html.dark .rial-mcp-section .rial-mcp-action {
-  border-top-color: #ddd8d1;
+/* Code and URL boxes fill the column and scroll inside themselves; Copy sits at the
+   box's top right. */
+.rial-mcp-section .rial-mcp-copy {
+  position: relative;
+  display: block;
+  padding: 10px 44px 10px 12px;
+  overflow: hidden;
+}
+
+.rial-mcp-section .rial-mcp-copy code {
+  display: block;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  scrollbar-width: thin;
+}
+
+.rial-mcp-section .rial-mcp-copy-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--rial-carbon);
+  background: var(--rial-porcelain);
+  cursor: pointer;
+}
+
+.rial-mcp-section .rial-mcp-copy-button:hover {
+  background: #ddd8d1;
+}
+
+.rial-mcp-section .rial-mcp-copy-button:focus-visible {
+  outline: 2px solid var(--rial-carbon);
+  outline-offset: 1px;
 }
