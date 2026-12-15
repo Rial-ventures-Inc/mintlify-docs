@@ -217,7 +217,13 @@ export const ApiKeySteps = () => {
     const params = new URLSearchParams(search);
     const code = params.get('code');
     const failed = params.get('error');
-    if (!code && !failed) return;
+    if (!code && !failed) {
+      // "Get an API key" from another page lands here: bring the card to the top.
+      if (window.location.hash === '#api') {
+        requestAnimationFrame(() => document.getElementById('api')?.scrollIntoView());
+      }
+      return;
+    }
     // The code leaves the address bar and history before anything else.
     window.history.replaceState(window.history.state, '', `${pathname}#api`);
     let flow = null;
