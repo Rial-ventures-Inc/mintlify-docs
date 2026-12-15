@@ -401,6 +401,18 @@ html.dark .rial-mcp-tab:hover {
   min-width: 0;
 }
 
+/* One short line under the button when getting the key failed or was cancelled. */
+.rial-mcp-section .rial-mcp-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #575755;
+}
+
+html.dark .rial-mcp-section .rial-mcp-note {
+  color: #b7b2aa;
+}
+
 /* Code and URL boxes fill the column and scroll inside themselves. */
 .rial-mcp-section .rial-mcp-copy {
   display: flex;
