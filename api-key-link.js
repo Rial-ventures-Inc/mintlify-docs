@@ -20,3 +20,14 @@ document.addEventListener(
   },
   true,
 );
+
+// The sign-in comes back to /audits?code=…&state=… (or ?error=…). Take them out of the
+// address bar at once, so analytics never reads them; the Audits card picks them up here.
+(() => {
+  const { pathname, search } = window.location;
+  if (pathname !== '/audits' || !search) return;
+  const params = new URLSearchParams(search);
+  if (!params.has('code') && !params.has('error')) return;
+  window.__rialDocsKeyReturn = { code: params.get('code'), state: params.get('state'), error: params.get('error') };
+  window.history.replaceState(window.history.state, '', '/audits#api');
+})();

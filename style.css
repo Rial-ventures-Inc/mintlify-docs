@@ -181,13 +181,16 @@ th {
 }
 
 /* Waiting for the key (or for an answer): the pill dims and does not light up. */
-.rial-mcp-section .rial-mcp-button:disabled {
+.rial-mcp-section .rial-mcp-button:disabled,
+.rial-mcp-section .rial-mcp-button[aria-disabled='true'] {
   opacity: 0.35;
   cursor: default;
 }
 
 .rial-mcp-section .rial-mcp-button:disabled:hover .rial-mcp-label,
-.rial-mcp-section .rial-mcp-button:disabled:hover .rial-mcp-arrow {
+.rial-mcp-section .rial-mcp-button:disabled:hover .rial-mcp-arrow,
+.rial-mcp-section .rial-mcp-button[aria-disabled='true']:hover .rial-mcp-label,
+.rial-mcp-section .rial-mcp-button[aria-disabled='true']:hover .rial-mcp-arrow {
   color: var(--rial-porcelain);
   background: var(--rial-carbon);
 }
@@ -490,11 +493,6 @@ html.dark .rial-mcp-section .rial-mcp-note {
   user-select: all;
 }
 
-.rial-mcp-section .rial-mcp-copy code:focus-visible {
-  outline: 2px solid var(--rial-carbon);
-  outline-offset: 2px;
-}
-
 @media (min-width: 768px) {
   .rial-mcp-section {
     padding: 32px 32px 8px;
@@ -566,6 +564,17 @@ html.dark .rial-mcp-section .rial-mcp-secondary .rial-mcp-arrow {
 }
 
 /* /audits#api step 2: the API's answer, in the code style, scrolling inside itself. */
+/* A live region is in the page before its text, so a screen reader says the text. Empty,
+   it takes no room: the minus margin cancels the action's 16px gap. */
+.rial-mcp-section .rial-mcp-live {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.rial-mcp-section .rial-mcp-live:empty {
+  margin-top: -16px;
+}
+
 .rial-mcp-section .rial-mcp-result {
   max-height: 240px;
   overflow: auto;

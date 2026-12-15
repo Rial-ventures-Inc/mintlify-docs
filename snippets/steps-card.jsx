@@ -1,7 +1,7 @@
 // Steps card shared by /mcp-server and /audits: numbered steps, and the action of a
 // step written inside that step. Styles: .rial-mcp-* in style.css.
 // `secret`: the box holds an API key, so PostHog's autocapture skips it (ph-no-capture).
-export const StepAction = ({ href, copies, code, button, onPress, note, secret, busy, inline, lead, secondary, children }) => {
+export const StepAction = ({ href, copies, code, button, onPress, note, status, secret, busy, inline, lead, secondary, children }) => {
   const [copy, setCopy] = React.useState('idle');
   const codeRef = React.useRef(null);
   const timer = React.useRef(null);
@@ -30,7 +30,7 @@ export const StepAction = ({ href, copies, code, button, onPress, note, secret, 
   const arrow = <span className="rial-mcp-arrow" aria-hidden="true">→</span>;
   return (
     <div className={['rial-mcp-action', inline ? 'rial-mcp-inline' : '', secret ? 'ph-no-capture' : ''].filter(Boolean).join(' ')}>
-      {code ? <p className="rial-mcp-copy"><code ref={codeRef}>{code}</code>{copy === 'copied' ? <span className="rial-mcp-copied" aria-hidden="true">✓</span> : null}</p> : null}
+      {code ? <p className="rial-mcp-copy"><code ref={codeRef}>{code}</code>{copy === 'copied' ? <span aria-hidden="true"> ✓</span> : null}</p> : null}
       {href ? (
         <a className="rial-mcp-button" href={href} target={web ? '_blank' : '_self'} rel={web ? 'noopener noreferrer' : undefined} onClick={event => {
           doCopy();
@@ -46,6 +46,9 @@ export const StepAction = ({ href, copies, code, button, onPress, note, secret, 
         </span>
       )}
       {note ? <p className="rial-mcp-note" role="alert">{note}</p> : null}
+      {status !== undefined ? (
+        <div className="rial-mcp-live" role="status">{status ? <p className="rial-mcp-note">{status}</p> : null}</div>
+      ) : null}
       {children}
       <span className="sr-only" role="status">{copy === 'copied' ? 'Copied' : copy === 'failed' ? 'Copy failed. The text is selected.' : ''}</span>
     </div>
@@ -62,8 +65,10 @@ export const StepsCard = ({ cardId, label, labelId, children, ...rest }) => (
 // /audits#api: "Sign in and get your key". The same authorize → consent → code + PKCE
 // flow as an MCP client, as Rial's `rial-docs` client; the code then buys one key named
 // "Docs" (POST /v1/oauth/docs-key). The key lives in this page's memory only: never in
-// the URL, storage or analytics, and a reload shows the button again. Only these docs
-// origins are on Rial's list; anywhere else (previews) the step keeps the plain link.
+// the URL, storage or analytics, and a reload shows the button again. Anywhere else
+// (previews) the steps keep the plain link. Staging lists http://localhost:3333/audits
+// as a return address; production does not list https://docs.rial.io/audits yet, so
+// this must not be published before it does.
 const DOCS_KEY_API = {
   'https://docs.rial.io': 'https://api.rial.io',
   'http://localhost:3333': 'https://staging.api.rial.io',
@@ -78,10 +83,10 @@ const KEY_ERRORS = {
   failed: 'No key this time. Try again.',
 };
 
-// Step 2, "Try it with a photo": the same POST /v1/audits/sync as the curl, with the key
-// on this page. The photo goes only to the Rial API. Up to 4 MB its own bytes go; a
-// larger one is sent as a smaller JPEG copy, which drops its metadata and can change
-// the result. Each call spends one credit of the workspace, like any call.
+// Run (step 3): the same POST /v1/audits/sync as the curl, with the key on this page.
+// The photo goes only to the Rial API. Up to 4 MB its own bytes go; a larger one is
+// sent as a smaller JPEG copy (name.jpg), which drops its metadata and can change the
+// result. Each call spends one credit of the workspace, like any call.
 const SYNC_MAX_BYTES = 4 * 1024 * 1024;
 const PHOTO_TYPES = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
 const PHOTO_ERRORS = {
@@ -101,6 +106,7 @@ const toJpeg = (canvas, quality) =>
 // the browser cannot read it (HEIC outside Safari).
 const fitPhoto = async file => {
   if (file.size <= SYNC_MAX_BYTES) return { blob: file, name: file.name, smaller: false };
+  const name = `${file.name.replace(/\.[^.]*$/, '') || 'photo'}.jpg`;
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
@@ -119,7 +125,7 @@ const fitPhoto = async file => {
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       // eslint-disable-next-line no-await-in-loop
       const blob = await toJpeg(canvas, 0.9);
-      if (blob && blob.size <= SYNC_MAX_BYTES) return { blob, name: 'photo.jpg', smaller: true };
+      if (blob && blob.size <= SYNC_MAX_BYTES) return { blob, name, smaller: true };
       scale *= 0.75;
     }
     return null;
@@ -142,13 +148,14 @@ const imageArg = name =>
 
 // Step 2: pick the photo only. It is made ready (a smaller copy over 4 MB) here, so
 // Run sends at once and any problem shows on this step.
-const PhotoPick = ({ photo, note, onPick }) => {
+const PhotoPick = ({ photo, note, status, onPick }) => {
   const input = React.useRef(null);
   return (
     <StepAction
       button={photo ? 'Change photo' : 'Choose a photo'}
       onPress={() => input.current && input.current.click()}
       note={note}
+      status={status}
     >
       <input
         ref={input}
@@ -166,13 +173,14 @@ const PhotoPick = ({ photo, note, onPick }) => {
   );
 };
 
-// Step 3: the call as code, Run (sends exactly this call) and Copy; the answer under it.
+// Step 3: the call as code, Run and Copy; the answer under it. Run sends this call with
+// the bytes chosen in step 2: over 4 MB, the smaller copy under its own .jpg name.
 const RunCall = ({ api, apiKey, photo }) => {
   const [running, setRunning] = React.useState(false);
   const [note, setNote] = React.useState(null);
   const [result, setResult] = React.useState(null);
   const inFlight = React.useRef(false);
-  const curl = CURL(api || 'https://api.rial.io', apiKey || 'YOUR_API_KEY', photo ? photo.file.name : 'photo.jpg');
+  const curl = CURL(api || 'https://api.rial.io', apiKey || 'YOUR_API_KEY', photo ? photo.name : 'photo.jpg');
   React.useEffect(() => {
     setNote(null);
     setResult(null);
@@ -186,7 +194,7 @@ const RunCall = ({ api, apiKey, photo }) => {
     setResult(null);
     try {
       const form = new FormData();
-      form.append('image', photo.blob, photo.file.name);
+      form.append('image', photo.blob, photo.name);
       const response = await fetch(`${api}/v1/audits/sync`, {
         method: 'POST',
         headers: { authorization: `Bearer ${apiKey}` },
@@ -208,18 +216,19 @@ const RunCall = ({ api, apiKey, photo }) => {
   };
 
   return (
-    <StepAction copies={curl} code={curl} button="Copy" secret={Boolean(apiKey)} note={note} secondary
+    <StepAction copies={curl} code={curl} button="Copy" secret={Boolean(apiKey)} note={note} secondary={Boolean(api)}
       lead={api ? (
-        <button type="button" className="rial-mcp-button" disabled={running || !apiKey || !photo || !photo.blob} onClick={run}>
+        // While it runs the button stays focusable (aria-disabled), so focus is not lost.
+        <button type="button" className="rial-mcp-button" disabled={!apiKey || !photo || !photo.blob} aria-disabled={running || undefined} onClick={run}>
           <span className="rial-mcp-label">{running ? 'Running…' : 'Run'}</span>
           <span className="rial-mcp-arrow" aria-hidden="true">→</span>
         </button>
       ) : null}
     >
-      {result ? (
-        <p className="rial-mcp-copy rial-mcp-result" aria-live="polite">
-          <code>{result}</code>
-        </p>
+      {api ? (
+        <div className="rial-mcp-live" aria-live="polite">
+          {result ? <p className="rial-mcp-copy rial-mcp-result"><code>{result}</code></p> : null}
+        </div>
       ) : null}
     </StepAction>
   );
@@ -239,19 +248,21 @@ export const ApiKeySteps = () => {
   const [busy, setBusy] = React.useState(false);
   const [photo, setPhoto] = React.useState(null);
   const [photoNote, setPhotoNote] = React.useState(null);
+  const [photoStatus, setPhotoStatus] = React.useState(null);
   const redirectUri = origin => `${origin}/audits`;
 
   const pick = async file => {
     setPhotoNote(null);
+    setPhotoStatus(null);
     if (!PHOTO_TYPE_OK(file)) {
       setPhoto(null);
       setPhotoNote(PHOTO_ERRORS[415]);
       return;
     }
     const fitted = await fitPhoto(file);
-    setPhoto({ file, blob: fitted ? fitted.blob : null });
+    setPhoto({ file, blob: fitted ? fitted.blob : null, name: fitted ? fitted.name : file.name });
     if (!fitted) setPhotoNote(PHOTO_TOO_LARGE);
-    else if (fitted.smaller) setPhotoNote('Over 4 MB: Run sends a smaller copy.');
+    else if (fitted.smaller) setPhotoStatus('Over 4 MB: Run sends a smaller copy.');
   };
 
   React.useEffect(() => {
@@ -259,9 +270,13 @@ export const ApiKeySteps = () => {
     const base = DOCS_KEY_API[origin];
     if (!base) return;
     setApi(base);
+    // api-key-link.js may already have taken them out of the address bar.
+    const back = window.__rialDocsKeyReturn;
+    delete window.__rialDocsKeyReturn;
     const params = new URLSearchParams(search);
-    const code = params.get('code');
-    const failed = params.get('error');
+    const code = back ? back.code : params.get('code');
+    const failed = back ? back.error : params.get('error');
+    const state = back ? back.state : params.get('state');
     if (!code && !failed) {
       // "Get an API key" from another page lands here: bring the card to the top.
       if (window.location.hash === '#api') {
@@ -279,7 +294,7 @@ export const ApiKeySteps = () => {
       flow = null;
     }
     document.getElementById('api')?.scrollIntoView();
-    if (failed || !code || !flow || flow.state !== params.get('state')) {
+    if (failed || !code || !flow || flow.state !== state) {
       setError(failed === 'access_denied' ? 'access_denied' : 'failed');
       return;
     }
@@ -340,13 +355,26 @@ export const ApiKeySteps = () => {
           <StepAction href={ACCOUNT_KEYS} button="Get an API key" />
         )}
       </li>
-      <li>
-        {api ? <PhotoPick photo={photo} note={photoNote} onPick={pick} /> : <p>Choose a photo.</p>}
-      </li>
-      <li>
-        <p>{key ? 'Run the call.' : 'The call. Replace YOUR_API_KEY.'}</p>
-        <RunCall api={api} apiKey={key} photo={photo} />
-      </li>
+      {api ? (
+        <>
+          <li>
+            <PhotoPick photo={photo} note={photoNote} status={photoStatus} onPick={pick} />
+          </li>
+          <li>
+            <p>{key ? 'Run the call.' : 'The call. Replace YOUR_API_KEY.'}</p>
+            <RunCall api={api} apiKey={key} photo={photo} />
+          </li>
+        </>
+      ) : (
+        <>
+          <li>
+            <RunCall />
+          </li>
+          <li>
+            <p>In a terminal, replace YOUR_API_KEY with your key and photo.jpg with your photo, then run the command.</p>
+          </li>
+        </>
+      )}
     </ol>
   );
 };
