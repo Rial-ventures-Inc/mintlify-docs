@@ -109,50 +109,49 @@ export const McpSection = ({ id, label, children }) => {
   id="chatgpt"
   label="ChatGPT"
 >
-1. Open ChatGPT and click Install plugin.
-   <StepAction href="https://chatgpt.com/plugins/plugin_asdk_app_6acd243d1a8881919d422f70ca252429" button="Open ChatGPT" />
-2. Click Connect and sign in to Rial.
-3. Type @Rial and ask about a photo.
+1. <StepAction href="https://chatgpt.com/plugins/plugin_asdk_app_6acd243d1a8881919d422f70ca252429" button="Open ChatGPT" />
+2. Click **Install plugin**, then **Connect**, and sign in to Rial.
+3. [Open a new chat](https://chatgpt.com/), type **@Rial** and ask about a photo.
 </McpSection>
 
 <McpSection
   id="claude"
   label="Claude"
 >
-1. Open Claude, click Continue, then Add.
-   <StepAction href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rial&connectorUrl=https%3A%2F%2Fmcp.rial.io%2Fmcp" button="Open Claude" />
-2. Click Connect and sign in to Rial.
-3. In a chat, turn on Rial under + > Connectors.
+1. <StepAction href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rial&connectorUrl=https%3A%2F%2Fmcp.rial.io%2Fmcp" button="Open Claude" />
+2. Click **Continue**, then **Add**.
+3. In [Connectors](https://claude.ai/customize/connectors), click **Connect** on Rial and sign in to Rial.
+4. [Open a new chat](https://claude.ai/new), click **+**, then **Connectors**, and turn on Rial.
 </McpSection>
 
 <McpSection
   id="claude-code"
   label="Claude Code"
 >
-1. Copy the command and paste it in a terminal.
-   <StepAction copies="claude mcp add --transport http rial https://mcp.rial.io/mcp" code="claude mcp add --transport http rial https://mcp.rial.io/mcp" button="Copy command" />
-2. In Claude Code, type /mcp, select rial and sign in to Rial.
-3. Ask about a photo.
+1. <StepAction copies="claude mcp add --transport http rial https://mcp.rial.io/mcp" code="claude mcp add --transport http rial https://mcp.rial.io/mcp" button="Copy command" />
+2. Paste the command in a terminal and press **Enter**.
+3. In Claude Code, type **/mcp**, select **rial** and sign in to Rial.
+4. Ask about a photo.
 </McpSection>
 
 <McpSection
   id="cursor"
   label="Cursor"
 >
-1. Open Cursor and accept to install Rial.
-   <StepAction href="cursor://anysphere.cursor-deeplink/mcp/install?name=rial&config=eyJ1cmwiOiJodHRwczovL21jcC5yaWFsLmlvL21jcCJ9" button="Open Cursor" />
-2. In Customize, find Rial and sign in to Rial.
-3. Ask about a photo.
+1. <StepAction href="cursor://anysphere.cursor-deeplink/mcp/install?name=rial&config=eyJ1cmwiOiJodHRwczovL21jcC5yaWFsLmlvL21jcCJ9" button="Open Cursor" />
+2. In Cursor, accept to install Rial.
+3. In **Customize**, find Rial and sign in to Rial.
+4. In a chat, ask about a photo.
 </McpSection>
 
 <McpSection
   id="gemini"
   label="Gemini"
 >
-1. Copy the URL and open Gemini.
-   <StepAction href="https://gemini.google.com" copies="https://mcp.rial.io/mcp" code="https://mcp.rial.io/mcp" button="Copy URL and open Gemini" />
-2. Go to Settings > Connected Apps, click Add a custom app, paste the URL and sign in to Rial.
-3. Type @, select Rial and ask about a photo.
+1. <StepAction href="https://gemini.google.com/apps" copies="https://mcp.rial.io/mcp" code="https://mcp.rial.io/mcp" button="Copy URL and open Gemini" />
+2. In [Connected Apps](https://gemini.google.com/apps), click **Add a custom app**, paste the URL and click **Next**.
+3. Sign in to Rial.
+4. [Open Gemini](https://gemini.google.com/), type **@**, select Rial and ask about a photo.
 </McpSection>
 
 {/* When the recordings exist, each goes in one line under its section: <video controls src="/videos/mcp-chatgpt.mp4" /> and the same for Gemini. */}
