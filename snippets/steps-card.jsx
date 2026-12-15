@@ -104,18 +104,27 @@ const fitPhoto = async file => {
   } catch {
     return null;
   }
-  let scale = Math.min(1, 4096 / Math.max(bitmap.width, bitmap.height));
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    // eslint-disable-next-line no-await-in-loop
-    const blob = await toJpeg(canvas, 0.9);
-    if (blob && blob.size <= SYNC_MAX_BYTES) return { blob, name: 'photo.jpg', smaller: true };
-    scale *= 0.75;
+  // One canvas, drawn smaller each time; the decoded photo is freed at the end.
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  try {
+    if (!context) return null;
+    let scale = Math.min(1, 4096 / Math.max(bitmap.width, bitmap.height));
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      // eslint-disable-next-line no-await-in-loop
+      const blob = await toJpeg(canvas, 0.9);
+      if (blob && blob.size <= SYNC_MAX_BYTES) return { blob, name: 'photo.jpg', smaller: true };
+      scale *= 0.75;
+    }
+    return null;
+  } finally {
+    bitmap.close();
+    canvas.width = 0;
+    canvas.height = 0;
   }
-  return null;
 };
 
 const PhotoTry = ({ api, apiKey }) => {
