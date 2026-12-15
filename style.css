@@ -180,9 +180,10 @@ th {
   background: var(--rial-aqua);
 }
 
+/* The ring hugs the pill, inside the larger tap area. */
 .rial-mcp-section .rial-mcp-button:focus-visible {
   outline: 2px solid var(--rial-carbon);
-  outline-offset: 2px;
+  outline-offset: -5px;
   border-radius: 999px;
 }
 
