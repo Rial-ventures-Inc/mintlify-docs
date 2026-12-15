@@ -4,6 +4,15 @@ description: "Check a photo you already have."
 "og:title": "Audits: check a photo you already have | Rial API"
 ---
 
+import { StepAction, StepsCard } from '/snippets/steps-card.jsx';
+
+<StepsCard cardId="api">
+1. <StepAction href="https://app.rial.io/account#api" button="Get an API key" />
+2. Sign in to Rial, click **Create key**, then **Copy key**. The key is shown once.
+3. <StepAction copies={"curl https://api.rial.io/v1/audits/sync \\\n  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n  -F image=@photo.jpg"} code={"curl https://api.rial.io/v1/audits/sync \\\n  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n  -F image=@photo.jpg"} button="Copy" />
+4. In a terminal, replace YOUR_API_KEY with your key and photo.jpg with your photo, then run the command.
+</StepsCard>
+
 A verification certifies a photo taken live, right now, through a link. An **audit** checks a file that already exists: a photo someone emailed you, one sitting in your system, one you downloaded. No link, no camera, no person on the other end.
 
 By default Rial runs three checks on every audited file: is it a photo of a screen, does it look AI-generated, and is it already online. Describe the photo (`expectedObject`, `context`) and it also checks that it shows that; send `conditionAspects` and it scores the condition. You get `rial` and the checks that tripped. No device stood behind the photo, so it is an analysis, not proof of capture.

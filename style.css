@@ -494,3 +494,8 @@ html.dark .rial-mcp-tab:hover {
     white-space: normal;
   }
 }
+
+/* /audits#api: the card lands below the sticky header. */
+.rial-mcp-section[id='api'] {
+  scroll-margin-top: 140px;
+}
