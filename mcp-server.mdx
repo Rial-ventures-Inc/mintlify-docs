@@ -90,14 +90,20 @@ export const McpTabs = () => {
   );
 };
 
-export const McpSection = ({ id, label, href, copies, code, button, children }) => {
-  const selected = useAssistant() === id;
+export const McpAction = ({ href, copies, code, button }) => {
   const [copy, setCopy] = React.useState('idle');
   const codeRef = React.useRef(null);
+  const timer = React.useRef(null);
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+  const show = state => {
+    setCopy(state);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopy('idle'), 2000);
+  };
   const doCopy = () => {
     if (!copies) return;
     const failed = () => {
-      setCopy('failed');
+      show('failed');
       if (codeRef.current) {
         const range = document.createRange();
         range.selectNodeContents(codeRef.current);
@@ -107,31 +113,35 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
       }
     };
     if (!navigator.clipboard) return failed();
-    navigator.clipboard.writeText(copies).then(() => setCopy('copied'), failed);
+    navigator.clipboard.writeText(copies).then(() => show('copied'), failed);
   };
   const web = href && href.startsWith('https:');
   const arrow = <span className="rial-mcp-arrow" aria-hidden="true">→</span>;
   return (
+    <div className="rial-mcp-action">
+      {code ? <p className="rial-mcp-copy"><code ref={codeRef}>{code}</code>{copy === 'copied' ? <span className="rial-mcp-copied" aria-hidden="true">✓</span> : null}</p> : null}
+      {href ? (
+        <a className="rial-mcp-button" href={href} target={web ? '_blank' : '_self'} rel={web ? 'noopener noreferrer' : undefined} onClick={event => {
+          doCopy();
+          if (!web) {
+            event.preventDefault();
+            window.location.href = href;
+          }
+        }}><span className="rial-mcp-label">{button}</span>{arrow}</a>
+      ) : (
+        <button type="button" className="rial-mcp-button" onClick={doCopy}><span className="rial-mcp-label">{button}</span>{arrow}</button>
+      )}
+      <span className="sr-only" role="status">{copy === 'copied' ? 'Copied' : copy === 'failed' ? 'Copy failed. The text is selected.' : ''}</span>
+    </div>
+  );
+};
+
+export const McpSection = ({ id, label, children }) => {
+  const selected = useAssistant() === id;
+  return (
     <section className="rial-mcp-section" id={`mcp-panel-${id}`} role="tabpanel" aria-labelledby={`mcp-tab-${id}`} data-hidden={selected ? undefined : ''}>
       <h2 id={id} className="rial-mcp-title">{label}</h2>
       <div className="rial-mcp-steps">{children}</div>
-      <div className="rial-mcp-action">
-        {code ? (
-          <p className="rial-mcp-copy"><code ref={codeRef}>{code}</code><button type="button" className="rial-mcp-copy-button" aria-label="Copy" onClick={doCopy}>{copy === 'copied' ? <span aria-hidden="true">✓</span> : <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>}</button></p>
-        ) : null}
-        {href ? (
-          <a className="rial-mcp-button" href={href} target={web ? '_blank' : '_self'} rel={web ? 'noopener noreferrer' : undefined} onClick={event => {
-            doCopy();
-            if (!web) {
-              event.preventDefault();
-              window.location.href = href;
-            }
-          }}><span className="rial-mcp-label">{button}</span>{arrow}</a>
-        ) : (
-          <button type="button" className="rial-mcp-button" onClick={doCopy}><span className="rial-mcp-label">{button}</span>{arrow}</button>
-        )}
-        <span className="sr-only" role="status">{copy === 'copied' ? 'Copied' : copy === 'failed' ? 'Copy failed. The text is selected.' : ''}</span>
-      </div>
     </section>
   );
 };
@@ -143,59 +153,50 @@ export const McpSection = ({ id, label, href, copies, code, button, children }) 
 <McpSection
   id="chatgpt"
   label="ChatGPT"
-  href="https://chatgpt.com/plugins/plugin_asdk_app_6acd243d1a8881919d422f70ca252429"
-  button="Open ChatGPT"
 >
-1. Click Install plugin.
-2. Click Connect and sign in to Rial.
-3. Type @Rial and ask about a photo.
+1. <McpAction href="https://chatgpt.com/plugins/plugin_asdk_app_6acd243d1a8881919d422f70ca252429" button="Open ChatGPT" />
+2. Click **Install plugin**, then **Connect**, and sign in to Rial.
+3. [Open a new chat](https://chatgpt.com/), type **@Rial** and ask about a photo.
 </McpSection>
 
 <McpSection
   id="claude"
   label="Claude"
-  href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rial&connectorUrl=https%3A%2F%2Fmcp.rial.io%2Fmcp"
-  button="Open Claude"
 >
-1. Click Continue, then Add.
-2. Click Connect and sign in to Rial.
-3. In a chat, turn on Rial under + > Connectors.
+1. <McpAction href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rial&connectorUrl=https%3A%2F%2Fmcp.rial.io%2Fmcp" button="Open Claude" />
+2. Click **Continue**, then **Add**.
+3. In [Connectors](https://claude.ai/customize/connectors), click **Connect** on Rial and sign in to Rial.
+4. [Open a new chat](https://claude.ai/new), click **+**, then **Connectors**, and turn on Rial.
 </McpSection>
 
 <McpSection
   id="claude-code"
   label="Claude Code"
-  copies="claude mcp add --transport http rial https://mcp.rial.io/mcp"
-  code="claude mcp add --transport http rial https://mcp.rial.io/mcp"
-  button="Copy command"
 >
-1. Paste the command in a terminal.
-2. In Claude Code, type /mcp, select rial and sign in to Rial.
-3. Ask about a photo.
+1. <McpAction copies="claude mcp add --transport http rial https://mcp.rial.io/mcp" code="claude mcp add --transport http rial https://mcp.rial.io/mcp" button="Copy command" />
+2. Paste the command in a terminal and press **Enter**.
+3. In Claude Code, type **/mcp**, select **rial** and sign in to Rial.
+4. Ask about a photo.
 </McpSection>
 
 <McpSection
   id="cursor"
   label="Cursor"
-  href="cursor://anysphere.cursor-deeplink/mcp/install?name=rial&config=eyJ1cmwiOiJodHRwczovL21jcC5yaWFsLmlvL21jcCJ9"
-  button="Open Cursor"
 >
-1. Accept to install Rial.
-2. In Customize, find Rial and sign in to Rial.
-3. Ask about a photo.
+1. <McpAction href="cursor://anysphere.cursor-deeplink/mcp/install?name=rial&config=eyJ1cmwiOiJodHRwczovL21jcC5yaWFsLmlvL21jcCJ9" button="Open Cursor" />
+2. In Cursor, accept to install Rial.
+3. In **Customize**, find Rial and sign in to Rial.
+4. In a chat, ask about a photo.
 </McpSection>
 
 <McpSection
   id="gemini"
   label="Gemini"
-  href="https://gemini.google.com"
-  copies="https://mcp.rial.io/mcp"
-  code="https://mcp.rial.io/mcp"
-  button="Copy URL and open Gemini"
 >
-1. Go to Settings > Connected Apps.
-2. Click Add a custom app, paste the URL and sign in to Rial.
-3. Type @, select Rial and ask about a photo.
+1. <McpAction href="https://gemini.google.com/apps" copies="https://mcp.rial.io/mcp" code="https://mcp.rial.io/mcp" button="Copy URL and open Gemini" />
+2. In [Connected Apps](https://gemini.google.com/apps), click **Add a custom app**, paste the URL and click **Next**.
+3. Sign in to Rial.
+4. [Open Gemini](https://gemini.google.com/), type **@**, select Rial and ask about a photo.
 </McpSection>
 
 {/* When the recordings exist, each goes in one line under its section: <video controls src="/videos/mcp-chatgpt.mp4" /> and the same for Gemini. */}
