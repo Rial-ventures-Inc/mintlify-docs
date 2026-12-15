@@ -459,6 +459,14 @@ html.dark .rial-mcp-tab:hover {
     grid-row: 1;
     padding: 0 32px 0 48px;
   }
+
+  /* The action never sets its step's height, so every step is 24px from the next.
+     It still starts at the top of its step and runs down beside the next steps. The
+     last step and a step followed by another action keep their height, so the card
+     grows and two actions never overlap. */
+  .rial-mcp-section .rial-mcp-steps ol > li:has(> .rial-mcp-action):not(:last-child):not(:has(+ li > .rial-mcp-action)) > .rial-mcp-action {
+    height: 0;
+  }
 }
 
 @media (max-width: 640px) {
