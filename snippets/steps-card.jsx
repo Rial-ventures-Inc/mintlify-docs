@@ -1,7 +1,7 @@
 // Steps card shared by /mcp-server and /audits: numbered steps, and the action of a
 // step written inside that step. Styles: .rial-mcp-* in style.css.
 // `secret`: the box holds an API key, so PostHog's autocapture skips it (ph-no-capture).
-export const StepAction = ({ href, copies, code, button, onPress, note, secret, busy }) => {
+export const StepAction = ({ href, copies, code, button, onPress, note, secret, busy, children }) => {
   const [copy, setCopy] = React.useState('idle');
   const codeRef = React.useRef(null);
   const timer = React.useRef(null);
@@ -43,6 +43,7 @@ export const StepAction = ({ href, copies, code, button, onPress, note, secret, 
         <button type="button" className="rial-mcp-button" disabled={busy} onClick={onPress || doCopy}><span className="rial-mcp-label">{button}</span>{arrow}</button>
       )}
       {note ? <p className="rial-mcp-note" role="alert">{note}</p> : null}
+      {children}
       <span className="sr-only" role="status">{copy === 'copied' ? 'Copied' : copy === 'failed' ? 'Copy failed. The text is selected.' : ''}</span>
     </div>
   );
@@ -72,6 +73,117 @@ const KEY_ERRORS = {
   access_denied: 'Cancelled. Try again.',
   active_key_advisory_limit_reached: 'Too many active keys. Revoke one in Rial.',
   failed: 'No key this time. Try again.',
+};
+
+// Step 2, "Try it with a photo": the same POST /v1/audits/sync as the curl, with the key
+// on this page. The photo goes only to the Rial API. Up to 4 MB its own bytes go; a
+// larger one is sent as a smaller JPEG copy, which drops its metadata and can change
+// the result. Each call spends one credit of the workspace, like any call.
+const SYNC_MAX_BYTES = 4 * 1024 * 1024;
+const PHOTO_TYPES = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
+const PHOTO_ERRORS = {
+  401: 'This key does not work. Get a new one.',
+  402: 'No credits left in this workspace.',
+  413: 'The photo is over 4 MB.',
+  415: 'Use a JPEG, PNG, WebP or HEIC photo.',
+  429: 'Too many calls. Wait a minute.',
+};
+const PHOTO_FAILED = 'The call failed. Try again.';
+const PHOTO_TOO_LARGE = 'The photo is over 4 MB and this browser cannot make it smaller.';
+
+const toJpeg = (canvas, quality) =>
+  new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+
+// The photo as sent: its own bytes when they fit, else a smaller JPEG copy; null when
+// the browser cannot read it (HEIC outside Safari).
+const fitPhoto = async file => {
+  if (file.size <= SYNC_MAX_BYTES) return { blob: file, name: file.name, smaller: false };
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    return null;
+  }
+  let scale = Math.min(1, 4096 / Math.max(bitmap.width, bitmap.height));
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    // eslint-disable-next-line no-await-in-loop
+    const blob = await toJpeg(canvas, 0.9);
+    if (blob && blob.size <= SYNC_MAX_BYTES) return { blob, name: 'photo.jpg', smaller: true };
+    scale *= 0.75;
+  }
+  return null;
+};
+
+const PhotoTry = ({ api, apiKey }) => {
+  const input = React.useRef(null);
+  const [busy, setBusy] = React.useState(false);
+  const [note, setNote] = React.useState(null);
+  const [result, setResult] = React.useState(null);
+
+  const send = async file => {
+    setBusy(true);
+    setNote(null);
+    setResult(null);
+    try {
+      const photo = await fitPhoto(file);
+      if (!photo) {
+        setNote(PHOTO_TOO_LARGE);
+        return;
+      }
+      const form = new FormData();
+      form.append('image', photo.blob, photo.name);
+      const response = await fetch(`${api}/v1/audits/sync`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${apiKey}` },
+        body: form,
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok || !body) {
+        setNote(PHOTO_ERRORS[response.status] || PHOTO_FAILED);
+        return;
+      }
+      setResult(JSON.stringify(body, null, 2));
+      const lines = [];
+      if (photo.smaller) lines.push('Sent a smaller copy: the photo is over 4 MB.');
+      if (response.status === 202) lines.push(`Still running. GET /v1/verifications/${body.id} has the result.`);
+      setNote(lines.length > 0 ? lines.join(' ') : null);
+    } catch {
+      setNote(PHOTO_FAILED);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <StepAction
+      button={busy ? 'Checking…' : 'Choose a photo'}
+      onPress={() => input.current && input.current.click()}
+      busy={busy || !apiKey}
+      note={note}
+      secret
+    >
+      <input
+        ref={input}
+        type="file"
+        accept={PHOTO_TYPES}
+        hidden
+        onChange={event => {
+          const file = event.target.files && event.target.files[0];
+          event.target.value = '';
+          if (file) send(file);
+        }}
+      />
+      {result ? (
+        <p className="rial-mcp-copy rial-mcp-result" aria-live="polite">
+          <code>{result}</code>
+        </p>
+      ) : null}
+    </StepAction>
+  );
 };
 
 const base64url = bytes =>
@@ -153,7 +265,7 @@ export const ApiKeySteps = () => {
   return (
     <ol>
       <li>
-        <p>Sign in to Rial and get your key.</p>
+        <p>{key ? 'Your key. It is shown once.' : 'Sign in to Rial and get your key.'}</p>
         {key ? (
           <StepAction code={key} copies={key} button="Copy" secret />
         ) : api ? (
@@ -168,10 +280,11 @@ export const ApiKeySteps = () => {
         )}
       </li>
       <li>
-        <p>Copy the key. It is shown once.</p>
+        <p>Try it with a photo.</p>
+        {api ? <PhotoTry api={api} apiKey={key} /> : null}
       </li>
       <li>
-        <p>{key ? 'Run the call with your photo.' : 'Replace YOUR_API_KEY and run the call with your photo.'}</p>
+        <p>{key ? 'The same call as code.' : 'The same call as code. Replace YOUR_API_KEY.'}</p>
         <StepAction copies={curl} code={curl} button="Copy" secret={Boolean(key)} />
       </li>
     </ol>

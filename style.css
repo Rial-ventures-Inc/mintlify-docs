@@ -178,6 +178,18 @@ th {
   background: var(--rial-aqua);
 }
 
+/* Waiting for the key (or for an answer): the pill dims and does not light up. */
+.rial-mcp-section .rial-mcp-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.rial-mcp-section .rial-mcp-button:disabled:hover .rial-mcp-label,
+.rial-mcp-section .rial-mcp-button:disabled:hover .rial-mcp-arrow {
+  color: var(--rial-porcelain);
+  background: var(--rial-carbon);
+}
+
 .rial-mcp-section .rial-mcp-button:focus-visible {
   outline: 2px solid var(--rial-carbon);
   outline-offset: 2px;
@@ -494,6 +506,18 @@ html.dark .rial-mcp-section .rial-mcp-note {
     line-height: 1.25;
     white-space: normal;
   }
+}
+
+/* /audits#api step 2: the API's answer, in the code style, scrolling inside itself. */
+.rial-mcp-section .rial-mcp-result {
+  max-height: 320px;
+  overflow: auto;
+  align-items: flex-start;
+}
+
+.rial-mcp-section .rial-mcp-result code {
+  overflow-x: visible;
+  user-select: text;
 }
 
 /* /audits#api: the card lands below the sticky header. */
