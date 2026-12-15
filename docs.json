@@ -50,6 +50,7 @@
             "pages": [
               "index",
               "quickstart",
+              "mcp-server",
               "audits",
               "credits",
               "authentication",
@@ -126,7 +127,7 @@
     "primary": {
       "type": "button",
       "label": "Get an API key",
-      "href": "/audits#api"
+      "href": "/quickstart#try"
     }
   },
   "footer": {

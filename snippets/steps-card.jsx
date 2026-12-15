@@ -1,4 +1,4 @@
-// Steps card shared by /mcp-server and /audits: numbered steps, and the action of a
+// Steps card shared by /mcp-server, /quickstart and /audits: numbered steps, and the action of a
 // step written inside that step. Styles: .rial-mcp-* in style.css.
 // `secret`: the box holds an API key, so PostHog's autocapture skips it (ph-no-capture).
 export const StepAction = ({ href, copies, code, button, onPress, note, status, secret, busy, inline, lead, secondary, children }) => {
@@ -62,13 +62,13 @@ export const StepsCard = ({ cardId, label, labelId, children, ...rest }) => (
   </section>
 );
 
-// /audits#api: "Sign in and get your key". The same authorize → consent → code + PKCE
-// flow as an MCP client, as Rial's `rial-docs` client; the code then buys one key named
-// "Docs" (POST /v1/oauth/docs-key). The key lives in this page's memory only: never in
-// the URL, storage or analytics, and a reload shows the button again. Anywhere else
-// (previews) the steps keep the plain link. Staging lists http://localhost:3333/audits
-// as a return address; production does not list https://docs.rial.io/audits yet, so
-// this must not be published before it does.
+// The try card, on /quickstart#try (Link and Audit) and /audits#api (Audit only): "Sign
+// in and get your key". The same authorize → consent → code + PKCE flow as an MCP
+// client, as Rial's `rial-docs` client; the code then buys one key named "Docs"
+// (POST /v1/oauth/docs-key). The key lives in this page's memory only: never in the URL,
+// storage or analytics, and a reload shows the button again. Anywhere else (previews)
+// the steps keep the plain link. The sign-in returns to the page the card is on, so that
+// page must be on the API's list of return addresses for `rial-docs`.
 const DOCS_KEY_API = {
   'https://docs.rial.io': 'https://api.rial.io',
   'http://localhost:3333': 'https://staging.api.rial.io',
@@ -77,6 +77,8 @@ const DOCS_KEY_FLOW = 'rial.docs.keyFlow';
 const ACCOUNT_KEYS = 'https://app.rial.io/account#api';
 const CURL = (api, key, file) =>
   `curl ${api}/v1/audits/sync \\\n  -H "Authorization: Bearer ${key}" \\\n  -F ${imageArg(file)}`;
+const LINK_CURL = (api, key) =>
+  `curl ${api}/v1/verifications \\\n  -H "Authorization: Bearer ${key}" \\\n  -H "Content-Type: application/json" \\\n  -d '{ "max_captures": 1 }'`;
 const KEY_ERRORS = {
   access_denied: 'Cancelled. Try again.',
   active_key_advisory_limit_reached: 'Too many active keys. Revoke one in Rial.',
@@ -145,6 +147,14 @@ const imageArg = name =>
   /^[A-Za-z0-9._-]+$/.test(name)
     ? `image=@${name}`
     : `'${`image=@"${name.replace(/[\\"]/g, '\\$&')}"`.replace(/'/g, "'\\''")}'`;
+
+const RunButton = ({ running, disabled, onClick }) => (
+  // While it runs the button stays focusable (aria-disabled), so focus is not lost.
+  <button type="button" className="rial-mcp-button" disabled={disabled} aria-disabled={running || undefined} onClick={onClick}>
+    <span className="rial-mcp-label">{running ? 'Running…' : 'Run'}</span>
+    <span className="rial-mcp-arrow" aria-hidden="true">→</span>
+  </button>
+);
 
 // Step 2: pick the photo only. It is made ready (a smaller copy over 4 MB) here, so
 // Run sends at once and any problem shows on this step.
@@ -217,13 +227,7 @@ const RunCall = ({ api, apiKey, photo }) => {
 
   return (
     <StepAction copies={curl} code={curl} button="Copy" secret={Boolean(apiKey)} note={note} secondary={Boolean(api)}
-      lead={api ? (
-        // While it runs the button stays focusable (aria-disabled), so focus is not lost.
-        <button type="button" className="rial-mcp-button" disabled={!apiKey || !photo || !photo.blob} aria-disabled={running || undefined} onClick={run}>
-          <span className="rial-mcp-label">{running ? 'Running…' : 'Run'}</span>
-          <span className="rial-mcp-arrow" aria-hidden="true">→</span>
-        </button>
-      ) : null}
+      lead={api ? <RunButton running={running} disabled={!apiKey || !photo || !photo.blob} onClick={run} /> : null}
     >
       {api ? (
         <div className="rial-mcp-live" aria-live="polite">
@@ -234,6 +238,141 @@ const RunCall = ({ api, apiKey, photo }) => {
   );
 };
 
+// Link, step 2: create a verification, then open its capture link and wait for the
+// verdict. The same POST /v1/verifications as the curl, then GET /v1/verifications/{id}
+// every 3 s until it settles (15 min at most). Each photo spends one credit.
+const LINK_POLL_MS = 3000;
+const LINK_POLL_LIMIT_MS = 15 * 60 * 1000;
+const LINK_ERRORS = {
+  401: PHOTO_ERRORS[401],
+  402: PHOTO_ERRORS[402],
+  429: PHOTO_ERRORS[429],
+};
+const LINK_ENDED = { expired: 'The link expired. Run the call again.', failed: PHOTO_FAILED };
+const verdictWord = body => (body.verdict && body.verdict.rial === true ? 'Rial' : 'No Rial');
+
+const LinkCall = ({ api, apiKey, hidden }) => {
+  const [running, setRunning] = React.useState(false);
+  const [note, setNote] = React.useState(null);
+  const [link, setLink] = React.useState(null);
+  const [result, setResult] = React.useState(null);
+  const inFlight = React.useRef(false);
+  const poll = React.useRef(null);
+  const curl = LINK_CURL(api || 'https://api.rial.io', apiKey || 'YOUR_API_KEY');
+  React.useEffect(() => () => clearTimeout(poll.current), []);
+  React.useEffect(() => {
+    clearTimeout(poll.current);
+    setNote(null);
+    setLink(null);
+    setResult(null);
+  }, [apiKey]);
+
+  const watch = (id, until) => {
+    poll.current = setTimeout(async () => {
+      try {
+        const response = await fetch(`${api}/v1/verifications/${encodeURIComponent(id)}`, {
+          headers: { authorization: `Bearer ${apiKey}` },
+        });
+        const body = await response.json().catch(() => null);
+        if (response.ok && body) {
+          if (body.verdict) {
+            setResult(body);
+            return;
+          }
+          if (LINK_ENDED[body.status]) {
+            setNote(LINK_ENDED[body.status]);
+            return;
+          }
+        } else if (response.status !== 429 && response.status < 500) {
+          setNote(LINK_ERRORS[response.status] || PHOTO_FAILED);
+          return;
+        }
+      } catch {
+        // A dropped poll is retried on the next turn.
+      }
+      if (Date.now() < until) watch(id, until);
+    }, LINK_POLL_MS);
+  };
+
+  const run = async () => {
+    if (inFlight.current || !apiKey) return;
+    inFlight.current = true;
+    clearTimeout(poll.current);
+    setRunning(true);
+    setNote(null);
+    setLink(null);
+    setResult(null);
+    try {
+      const response = await fetch(`${api}/v1/verifications`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ max_captures: 1 }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok || !body || !body.capture_url) {
+        setNote(LINK_ERRORS[response.status] || PHOTO_FAILED);
+        return;
+      }
+      setLink(body);
+      watch(body.id, Date.now() + LINK_POLL_LIMIT_MS);
+    } catch {
+      setNote(PHOTO_FAILED);
+    } finally {
+      inFlight.current = false;
+      setRunning(false);
+    }
+  };
+
+  return (
+    <>
+      <li hidden={hidden}>
+        {api ? <p>{apiKey ? 'Run the call.' : 'The call. Replace YOUR_API_KEY.'}</p> : null}
+        <StepAction copies={curl} code={curl} button="Copy" secret={Boolean(apiKey)} note={note} secondary={Boolean(api)}
+          lead={api ? <RunButton running={running} disabled={!apiKey} onClick={run} /> : null}
+        />
+      </li>
+      {link ? (
+        <li hidden={hidden}>
+          <StepAction href={link.capture_url} button="Open the link" status={result ? null : 'Waiting for the photo.'}>
+            <div className="rial-mcp-live" aria-live="polite">
+              {result ? (
+                <>
+                  <p className="rial-mcp-verdict">{verdictWord(result)}</p>
+                  <p className="rial-mcp-copy rial-mcp-result"><code>{JSON.stringify(result, null, 2)}</code></p>
+                </>
+              ) : null}
+            </div>
+          </StepAction>
+        </li>
+      ) : null}
+    </>
+  );
+};
+
+const TRY_KINDS = { link: 'Link', audit: 'Audit' };
+
+// Link or Audit, as a tablist like the assistants on /mcp-server.
+const TryTabs = ({ kinds, selected, onSelect }) => {
+  const onKeyDown = event => {
+    const at = kinds.indexOf(selected);
+    const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: kinds.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const kind = kinds[(next + kinds.length) % kinds.length];
+    onSelect(kind);
+    document.getElementById(`try-tab-${kind}`)?.focus();
+  };
+  return (
+    <div className="rial-mcp-tablist rial-try-tablist" role="tablist" onKeyDown={onKeyDown}>
+      {kinds.map(kind => (
+        <button key={kind} type="button" role="tab" id={`try-tab-${kind}`} aria-selected={kind === selected} aria-controls="try-panel" tabIndex={kind === selected ? 0 : -1} className="rial-mcp-tab" onClick={() => onSelect(kind)}>
+          <span>{TRY_KINDS[kind]}</span>
+        </button>
+      ))}
+    </div>
+  );
+};
+
 const base64url = bytes =>
   btoa(String.fromCharCode(...new Uint8Array(bytes)))
     .replace(/\+/g, '-')
@@ -241,15 +380,17 @@ const base64url = bytes =>
     .replace(/=+$/, '');
 const randomToken = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
-export const ApiKeySteps = () => {
+// `page` is where the card is and where the sign-in returns; `anchor` is the card's id.
+export const ApiKeySteps = ({ page = '/audits', anchor = 'api', kinds = ['audit'] }) => {
   const [api, setApi] = React.useState(null);
+  const [kind, setKind] = React.useState(kinds[0]);
   const [key, setKey] = React.useState(null);
   const [error, setError] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
   const [photo, setPhoto] = React.useState(null);
   const [photoNote, setPhotoNote] = React.useState(null);
   const [photoStatus, setPhotoStatus] = React.useState(null);
-  const redirectUri = origin => `${origin}/audits`;
+  const redirectUri = origin => `${origin}${page}`;
 
   const pick = async file => {
     setPhotoNote(null);
@@ -266,7 +407,7 @@ export const ApiKeySteps = () => {
   };
 
   React.useEffect(() => {
-    const { origin, pathname, search } = window.location;
+    const { origin, search } = window.location;
     const base = DOCS_KEY_API[origin];
     if (!base) return;
     setApi(base);
@@ -279,13 +420,13 @@ export const ApiKeySteps = () => {
     const state = back ? back.state : params.get('state');
     if (!code && !failed) {
       // "Get an API key" from another page lands here: bring the card to the top.
-      if (window.location.hash === '#api') {
-        requestAnimationFrame(() => document.getElementById('api')?.scrollIntoView());
+      if (window.location.hash === `#${anchor}`) {
+        requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView());
       }
       return;
     }
     // The code leaves the address bar and history before anything else.
-    window.history.replaceState(window.history.state, '', `${pathname}#api`);
+    window.history.replaceState(window.history.state, '', `${page}#${anchor}`);
     let flow = null;
     try {
       flow = JSON.parse(window.sessionStorage.getItem(DOCS_KEY_FLOW));
@@ -293,7 +434,8 @@ export const ApiKeySteps = () => {
     } catch {
       flow = null;
     }
-    document.getElementById('api')?.scrollIntoView();
+    if (flow && kinds.includes(flow.kind)) setKind(flow.kind);
+    document.getElementById(anchor)?.scrollIntoView();
     if (failed || !code || !flow || flow.state !== state) {
       setError(failed === 'access_denied' ? 'access_denied' : 'failed');
       return;
@@ -320,7 +462,7 @@ export const ApiKeySteps = () => {
       const challenge = base64url(
         await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)),
       );
-      window.sessionStorage.setItem(DOCS_KEY_FLOW, JSON.stringify({ verifier, state }));
+      window.sessionStorage.setItem(DOCS_KEY_FLOW, JSON.stringify({ verifier, state, kind }));
       const authorize = new URL(`${api}/v1/oauth/authorize`);
       authorize.search = new URLSearchParams({
         client_id: 'rial-docs',
@@ -336,45 +478,63 @@ export const ApiKeySteps = () => {
     }
   };
 
-  return (
-    <ol>
-      <li>
-        {key ? (
-          <>
-            <p>Your key. It is shown once.</p>
-            <StepAction code={key} copies={key} button="Copy" secret inline />
-          </>
-        ) : api ? (
-          <StepAction
-            button={busy ? 'Getting your key…' : 'Sign in and get your key'}
-            onPress={start}
-            busy={busy}
-            note={error ? KEY_ERRORS[error] : null}
-          />
-        ) : (
-          <StepAction href={ACCOUNT_KEYS} button="Get an API key" />
-        )}
-      </li>
-      {api ? (
-        <>
-          <li>
-            <PhotoPick photo={photo} note={photoNote} status={photoStatus} onPick={pick} />
-          </li>
-          <li>
-            <p>{key ? 'Run the call.' : 'The call. Replace YOUR_API_KEY.'}</p>
-            <RunCall api={api} apiKey={key} photo={photo} />
-          </li>
-        </>
-      ) : (
-        <>
-          <li>
-            <RunCall />
-          </li>
-          <li>
-            <p>In a terminal, replace YOUR_API_KEY with your key and photo.jpg with your photo, then run the command.</p>
-          </li>
-        </>
+  const signIn = key ? (
+    <>
+      <p>Your key, shown once. It also works in your own code.</p>
+      <StepAction code={key} copies={key} button="Copy" secret inline />
+    </>
+  ) : api ? (
+    <StepAction
+      button={busy ? 'Getting your key…' : 'Sign in and get your key'}
+      onPress={start}
+      busy={busy}
+      note={error ? KEY_ERRORS[error] : null}
+    />
+  ) : (
+    <StepAction href={ACCOUNT_KEYS} button="Get an API key" />
+  );
+
+  // Both tabs stay mounted, so a link waiting for its photo survives a look at Audit.
+  const linkSteps = kinds.includes('link') ? (
+    <>
+      <LinkCall api={api} apiKey={key} hidden={kind !== 'link'} />
+      {api ? null : (
+        <li hidden={kind !== 'link'}>
+          <p>In a terminal, replace YOUR_API_KEY with your key, run the command and open capture_url.</p>
+        </li>
       )}
-    </ol>
+    </>
+  ) : null;
+  const audit = kind !== 'audit';
+  const auditSteps = !kinds.includes('audit') ? null : api ? (
+    <>
+      <li hidden={audit}>
+        <PhotoPick photo={photo} note={photoNote} status={photoStatus} onPick={pick} />
+      </li>
+      <li hidden={audit}>
+        <p>{key ? 'Run the call.' : 'The call. Replace YOUR_API_KEY.'}</p>
+        <RunCall api={api} apiKey={key} photo={photo} />
+      </li>
+    </>
+  ) : (
+    <>
+      <li hidden={audit}>
+        <RunCall />
+      </li>
+      <li hidden={audit}>
+        <p>In a terminal, replace YOUR_API_KEY with your key and photo.jpg with your photo, then run the command.</p>
+      </li>
+    </>
+  );
+
+  return (
+    <>
+      {kinds.length > 1 ? <TryTabs kinds={kinds} selected={kind} onSelect={setKind} /> : null}
+      <ol id={kinds.length > 1 ? 'try-panel' : undefined} role={kinds.length > 1 ? 'tabpanel' : undefined} aria-labelledby={kinds.length > 1 ? `try-tab-${kind}` : undefined}>
+        <li>{signIn}</li>
+        {linkSteps}
+        {auditSteps}
+      </ol>
+    </>
   );
 };
