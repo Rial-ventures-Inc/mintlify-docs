@@ -324,9 +324,11 @@ export const ApiKeySteps = () => {
   return (
     <ol>
       <li>
-        <p>{key ? 'Your key. It is shown once.' : 'Sign in to Rial and get your key.'}</p>
         {key ? (
-          <StepAction code={key} copies={key} button="Copy" secret inline />
+          <>
+            <p>Your key. It is shown once.</p>
+            <StepAction code={key} copies={key} button="Copy" secret inline />
+          </>
         ) : api ? (
           <StepAction
             button={busy ? 'Getting your key…' : 'Sign in and get your key'}
@@ -339,8 +341,7 @@ export const ApiKeySteps = () => {
         )}
       </li>
       <li>
-        <p>Choose a photo.</p>
-        {api ? <PhotoPick photo={photo} note={photoNote} onPick={pick} /> : null}
+        {api ? <PhotoPick photo={photo} note={photoNote} onPick={pick} /> : <p>Choose a photo.</p>}
       </li>
       <li>
         <p>{key ? 'Run the call.' : 'The call. Replace YOUR_API_KEY.'}</p>

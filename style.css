@@ -436,6 +436,11 @@ html.dark .rial-mcp-tab:hover {
   margin: 0;
 }
 
+/* Step text, then its code box: the same space at every width. */
+.rial-mcp-section .rial-mcp-steps ol > li > p + .rial-mcp-action {
+  margin-top: 14px;
+}
+
 .rial-mcp-section .rial-mcp-action {
   display: flex;
   flex-direction: column;
