@@ -127,3 +127,15 @@ Other checks, `expectedObject`, `conditionAspects` and `context` go through the 
 | `metadata` | no | Your own keys, returned with the result and in webhooks. |
 
 Audits are billed like verifications. They go through the Node SDK today, or `POST /v1/audits/sync` for AI only; for another language, write to developers@rial.io.
+
+## Audit an invoice
+
+Rial also audits invoices: send the file and get Rial or No Rial. Rial turns invoice audits on per workspace: write to [developers@rial.io](mailto:developers@rial.io?subject=Invoice%20audits). From an AI assistant, use `audit_document` over [MCP](/mcp-server).
+
+## Audit a video
+
+Video audits are in beta for Enterprise accounts. Write to [developers@rial.io](mailto:developers@rial.io?subject=Video%20audits).
+
+## Check provenance
+
+To know whether a photo was taken with Rial, drop it at [verify.rial.io/verify](https://verify.rial.io/verify). The answer is Rial or No Rial seal found.
