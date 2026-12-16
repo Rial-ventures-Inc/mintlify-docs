@@ -6,9 +6,38 @@ description: "Certify a photo with a link, audit a photo you have, pay per photo
 
 import { ApiKeySteps, StepsCard } from '/snippets/steps-card.jsx';
 
-<StepsCard cardId="try">
-  <ApiKeySteps page="/quickstart" anchor="try" kinds={['link', 'audit']} />
-</StepsCard>
+<Visibility for="humans">
+  <StepsCard cardId="try">
+    <ApiKeySteps page="/quickstart" anchor="try" kinds={['link', 'audit']} />
+  </StepsCard>
+</Visibility>
+
+<Visibility for="agents">
+
+[Sign in and get your key](https://app.rial.io/account#api). Copy it once; it's not shown again.
+
+**Link**
+
+```bash
+curl https://api.rial.io/v1/verifications \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "max_captures": 1 }'
+```
+
+Replace YOUR_API_KEY with your key, run the command and open `capture_url`.
+
+**Audit**
+
+```bash
+curl https://api.rial.io/v1/audits/sync \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -F image=@photo.jpg
+```
+
+Replace YOUR_API_KEY with your key and photo.jpg with your photo, then run the command.
+
+</Visibility>
 
 ## Certify a photo with a link
 
@@ -16,7 +45,13 @@ Base URL: `https://api.rial.io`
 
 <Steps>
   <Step title="Get an API key">
-    [Sign in and get your key](/quickstart#try). Copy it once; it's not shown again.
+    <Visibility for="humans">
+      [Sign in and get your key](/quickstart#try). Copy it once; it's not shown again.
+    </Visibility>
+
+    <Visibility for="agents">
+      [Sign in and get your key](https://app.rial.io/account#api). Copy it once; it's not shown again.
+    </Visibility>
 
     ```bash
     export RIAL_API_KEY=rk_secret_...
