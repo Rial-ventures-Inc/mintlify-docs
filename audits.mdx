@@ -4,13 +4,10 @@ description: "Check a photo you already have."
 "og:title": "Audits: check a photo you already have | Rial API"
 ---
 
-import { StepAction, StepsCard } from '/snippets/steps-card.jsx';
+import { ApiKeySteps, StepsCard } from '/snippets/steps-card.jsx';
 
 <StepsCard cardId="api">
-1. <StepAction href="https://app.rial.io/account#api" button="Get an API key" />
-2. Sign in to Rial, click **Create key**, then **Copy key**. The key is shown once.
-3. <StepAction copies={"curl https://api.rial.io/v1/audits/sync \\\n  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n  -F image=@photo.jpg"} code={"curl https://api.rial.io/v1/audits/sync \\\n  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n  -F image=@photo.jpg"} button="Copy" />
-4. In a terminal, replace YOUR_API_KEY with your key and photo.jpg with your photo, then run the command.
+  <ApiKeySteps />
 </StepsCard>
 
 A verification certifies a photo taken live, right now, through a link. An **audit** checks a file that already exists: a photo someone emailed you, one sitting in your system, one you downloaded. No link, no camera, no person on the other end.
@@ -130,3 +127,11 @@ Other checks, `expectedObject`, `conditionAspects` and `context` go through the 
 | `metadata` | no | Your own keys, returned with the result and in webhooks. |
 
 Audits are billed like verifications. They go through the Node SDK today, or `POST /v1/audits/sync` for AI only; for another language, write to developers@rial.io.
+
+## Audit an invoice
+
+Rial also audits invoices: send the file and get Rial or No Rial. Rial turns invoice audits on per workspace: write to [developers@rial.io](mailto:developers@rial.io?subject=Invoice%20audits). From an AI assistant, use `audit_document` over [MCP](/mcp-server).
+
+## Audit a video
+
+Video audits are in beta for Enterprise accounts. Write to [developers@rial.io](mailto:developers@rial.io?subject=Video%20audits).

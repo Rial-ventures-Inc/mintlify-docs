@@ -180,6 +180,21 @@ th {
   background: var(--rial-aqua);
 }
 
+/* Waiting for the key (or for an answer): the pill dims and does not light up. */
+.rial-mcp-section .rial-mcp-button:disabled,
+.rial-mcp-section .rial-mcp-button[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.rial-mcp-section .rial-mcp-button:disabled:hover .rial-mcp-label,
+.rial-mcp-section .rial-mcp-button:disabled:hover .rial-mcp-arrow,
+.rial-mcp-section .rial-mcp-button[aria-disabled='true']:hover .rial-mcp-label,
+.rial-mcp-section .rial-mcp-button[aria-disabled='true']:hover .rial-mcp-arrow {
+  color: var(--rial-porcelain);
+  background: var(--rial-carbon);
+}
+
 /* The ring hugs the pill, inside the larger tap area. */
 .rial-mcp-section .rial-mcp-button:focus-visible {
   outline: 2px solid var(--rial-carbon);
@@ -424,12 +439,29 @@ html.dark .rial-mcp-tab:hover {
   margin: 0;
 }
 
+/* Step text, then its code box: the same space at every width. */
+.rial-mcp-section .rial-mcp-steps ol > li > p + .rial-mcp-action {
+  margin-top: 14px;
+}
+
 .rial-mcp-section .rial-mcp-action {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
   min-width: 0;
+}
+
+/* One short line under the button when getting the key failed or was cancelled. */
+.rial-mcp-section .rial-mcp-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #575755;
+}
+
+html.dark .rial-mcp-section .rial-mcp-note {
+  color: #b7b2aa;
 }
 
 /* Code and URL boxes fill the column and scroll inside themselves. */
@@ -461,11 +493,6 @@ html.dark .rial-mcp-tab:hover {
   user-select: all;
 }
 
-.rial-mcp-section .rial-mcp-copy code:focus-visible {
-  outline: 2px solid var(--rial-carbon);
-  outline-offset: 2px;
-}
-
 @media (min-width: 768px) {
   .rial-mcp-section {
     padding: 32px 32px 8px;
@@ -495,7 +522,94 @@ html.dark .rial-mcp-tab:hover {
   }
 }
 
+/* /audits#api step 1: the key and its Copy on one row, so the step is no taller than its text. */
+.rial-mcp-section .rial-mcp-action.rial-mcp-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.rial-mcp-section .rial-mcp-inline .rial-mcp-copy {
+  flex: 1 1 180px;
+  align-self: auto;
+}
+
+/* /audits#api: Run (primary) and Copy side by side; Copy is the outlined pill. */
+.rial-mcp-section .rial-mcp-buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rial-mcp-section .rial-mcp-secondary .rial-mcp-label,
+.rial-mcp-section .rial-mcp-secondary .rial-mcp-arrow {
+  color: var(--rial-carbon);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--rial-carbon);
+}
+
+html.dark .rial-mcp-section .rial-mcp-secondary .rial-mcp-label,
+html.dark .rial-mcp-section .rial-mcp-secondary .rial-mcp-arrow {
+  color: var(--rial-porcelain);
+  box-shadow: inset 0 0 0 1px var(--rial-porcelain);
+}
+
+/* /audits#api step 2: the chosen file's name. */
+.rial-mcp-section .rial-mcp-file {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* /audits#api step 2: the API's answer, in the code style, scrolling inside itself. */
+/* A live region is in the page before its text, so a screen reader says the text. Empty,
+   it takes no room: the minus margin cancels the action's 16px gap. */
+.rial-mcp-section .rial-mcp-live {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.rial-mcp-section .rial-mcp-live:empty {
+  margin-top: -16px;
+}
+
+.rial-mcp-section .rial-mcp-result {
+  max-height: 240px;
+  overflow: auto;
+  align-items: flex-start;
+}
+
+.rial-mcp-section .rial-mcp-result code {
+  overflow-x: visible;
+  user-select: text;
+}
+
 /* /audits#api: the card lands below the sticky header. */
 .rial-mcp-section[id='api'] {
   scroll-margin-top: 140px;
+}
+
+/* /quickstart#try: Link or Audit, as the assistant tabs, at the top of the card. */
+.rial-mcp-section .rial-try-tablist {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: -8px 0 24px;
+}
+
+.rial-mcp-section[id='try'] {
+  scroll-margin-top: 140px;
+}
+
+/* Link, step 3: the verdict, Rial or No Rial, over the answer. */
+.rial-mcp-section .rial-mcp-verdict {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--rial-carbon);
+}
+
+/* /quickstart#try: the other tab's steps stay mounted but take no room and no number. */
+.rial-mcp-section .rial-mcp-steps ol > li[hidden] {
+  display: none;
 }

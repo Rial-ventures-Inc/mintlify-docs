@@ -111,7 +111,7 @@ export const McpSection = ({ id, label, children }) => {
 >
 1. <StepAction href="https://chatgpt.com/plugins/plugin_asdk_app_6acd243d1a8881919d422f70ca252429" button="Open ChatGPT" />
 2. Click **Install plugin**, then **Connect**, and sign in to Rial.
-3. [Open a new chat](https://chatgpt.com/), type **@Rial** and ask about a photo.
+3. [Open a new chat](https://chatgpt.com/), type **@Rial** and ask for a link to send, or about a photo.
 </McpSection>
 
 <McpSection
@@ -121,7 +121,7 @@ export const McpSection = ({ id, label, children }) => {
 1. <StepAction href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rial&connectorUrl=https%3A%2F%2Fmcp.rial.io%2Fmcp" button="Open Claude" />
 2. Click **Continue**, then **Add**.
 3. In [Connectors](https://claude.ai/customize/connectors), click **Connect** on Rial and sign in to Rial.
-4. [Open a new chat](https://claude.ai/new), click **+**, then **Connectors**, and turn on Rial.
+4. [Open a new chat](https://claude.ai/new), click **+**, then **Connectors**, and turn on Rial. Ask for a link to send, or about a photo.
 </McpSection>
 
 <McpSection
@@ -131,7 +131,7 @@ export const McpSection = ({ id, label, children }) => {
 1. <StepAction copies="claude mcp add --transport http rial https://mcp.rial.io/mcp" code="claude mcp add --transport http rial https://mcp.rial.io/mcp" button="Copy command" />
 2. Paste the command in a terminal and press **Enter**.
 3. In Claude Code, type **/mcp**, select **rial** and sign in to Rial.
-4. Ask about a photo.
+4. Ask for a link to send, or about a photo.
 </McpSection>
 
 <McpSection
@@ -141,7 +141,7 @@ export const McpSection = ({ id, label, children }) => {
 1. <StepAction href="cursor://anysphere.cursor-deeplink/mcp/install?name=rial&config=eyJ1cmwiOiJodHRwczovL21jcC5yaWFsLmlvL21jcCJ9" button="Open Cursor" />
 2. In Cursor, accept to install Rial.
 3. In **Customize**, find Rial and sign in to Rial.
-4. In a chat, ask about a photo.
+4. In a chat, ask for a link to send, or about a photo.
 </McpSection>
 
 <McpSection
@@ -151,7 +151,7 @@ export const McpSection = ({ id, label, children }) => {
 1. <StepAction href="https://gemini.google.com/apps" copies="https://mcp.rial.io/mcp" code="https://mcp.rial.io/mcp" button="Copy URL and open Gemini" />
 2. In [Connected Apps](https://gemini.google.com/apps), click **Add a custom app**, paste the URL and click **Next**.
 3. Sign in to Rial.
-4. [Open Gemini](https://gemini.google.com/), type **@**, select Rial and ask about a photo.
+4. [Open Gemini](https://gemini.google.com/), type **@**, select Rial and ask for a link to send, or about a photo.
 </McpSection>
 
 {/* When the recordings exist, each goes in one line under its section: <video controls src="/videos/mcp-chatgpt.mp4" /> and the same for Gemini. */}
@@ -197,7 +197,7 @@ The server forwards the key to the API on every call and never stores it.
 
 The ChatGPT plugin has 25 of these tools: it does not have `buy_credits` or `setup_credit_payment_method`.
 
-`audit_image` checks a photo you already have and uses one credit. `get_fraud_report` shows the result, Rial or Not Rial, and each check. `audit_document` checks an invoice against the tax authority. It works for Argentina. Uruguay and US business checks are in testing. Invoice checks are in early access and work only in workspaces where they are turned on. In ChatGPT you can attach the photo or the invoice; in the other assistants, paste a public link to it.
+`audit_image` checks a photo you already have and uses one credit. `get_fraud_report` shows the result, Rial or No Rial, and each check. `audit_document` audits an invoice. It works for Argentina. Uruguay and US business checks are in testing. Invoice checks are in early access and work only in workspaces where they are turned on. In ChatGPT you can attach the photo or the invoice; in the other assistants, paste a public link to it.
 
 Not available through MCP: deleting templates, managing API keys or members. Do those in the workspace.
 

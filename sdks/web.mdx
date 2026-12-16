@@ -85,7 +85,7 @@ const { verificationId, status } = await capture.open({
 
 **3. Your backend** reads the verdict with `rial.verifications.get(verificationId)`, or by webhook.
 
-- On a phone the capture fills the screen. On a computer the modal shows a QR, the person finishes on their phone, and `open` resolves then.
+- On a phone the capture fills the screen. On a computer the modal shows a code to scan, the person finishes on their phone, and `open` resolves then.
 - `onEvent` gets `ready`, `started`, `camera_denied`, `step_completed`, `submitted`, `completed`, `error` and `close_requested`.
 - If the person closes the modal first, `open` rejects with `closed`. The verification stays open until it expires, so you can open it again.
 - One capture at a time per page.
